@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#111;color:#fff;font-family:Inter,sans-serif}
+#f{width:540px;height:960px;position:relative;overflow:hidden}
+.brand{position:absolute;left:0;right:0;top:46px;display:flex;justify-content:center;align-items:center;gap:10px;font-size:22px}
+.mark{width:22px;height:22px;border:3px solid #fff;border-radius:2px;position:relative;box-sizing:border-box}.mark::after{content:"";position:absolute;inset:4px;background:#fff}
+h1{position:absolute;left:30px;right:30px;top:110px;margin:0;font-size:52px;line-height:1.04;letter-spacing:-1.5px;font-weight:800;text-align:center}
+.sub{position:absolute;left:40px;right:40px;top:250px;font-size:22px;color:#a8a8a8;text-align:center;line-height:1.3}
+.vis{position:absolute;left:0;right:0;top:330px;height:470px}
+.url{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;font-size:28px;padding:14px 32px;border-radius:999px;white-space:nowrap}
+.phone{position:absolute;width:230px;height:440px;border:5px solid #fff;border-radius:32px;box-sizing:border-box;padding:24px 18px;background:#111}
+.title{font-weight:700;font-size:15px;margin-bottom:8px}
+.row{border-top:2px solid #333;padding:9px 0;font-size:15px;font-weight:600}.row i{display:block;font-style:normal;color:#a8a8a8;font-size:11px;font-weight:400}
+.notif{position:absolute;left:14px;right:14px;background:#2a2a2a;border-radius:18px;padding:14px 16px}
+.notif .app{font-size:12px;color:#a8a8a8;display:flex;justify-content:space-between}.notif b{display:block;font-size:16px;margin-top:5px}.notif span{font-size:13px;color:#ddd}
+.box{position:absolute;width:118px;height:92px;border:4px solid #fff;border-radius:6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.search{position:absolute;left:60px;right:60px;top:0;height:54px;border:3px solid #fff;border-radius:27px;box-sizing:border-box;font-size:22px;display:flex;align-items:center;padding:0 22px}
+.caret{display:inline-block;width:2px;height:24px;background:#fff;margin-left:2px}
+.chip{position:absolute;left:50%;transform:translateX(-50%);top:400px;font-size:20px;color:#111;background:#1f9d55;color:#fff;padding:8px 18px;border-radius:999px;white-space:nowrap;font-weight:600}
+</style></head><body>
+<div id="f"></div>
+<script>
+const k = new URLSearchParams(location.search).get('k');
+const f = document.getElementById('f');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+const C = {
+  expiry: { h: 'Know when the freezer tubs expire', s: 'Say how long it keeps. Get a reminder before it expires.' },
+  household: { h: 'One list for the whole household', s: 'Same household name on every phone. No passwords.' },
+  moving: { h: 'Moving house? Find the kettle first', s: 'Sticker every box, log what goes in, search on arrival.' },
+}[k];
+f.innerHTML = `<div class="brand"><span class="mark"></span><span>Container<b>Log</b></span></div>
+<h1 id="h">${C.h}</h1><div class="sub" id="s">${C.s}</div><div class="vis" id="v"></div><div class="url" id="u">containerlog.net</div>`;
+const v = document.getElementById('v');
+let anim;
+if (k === 'expiry') {
+  v.innerHTML = `<div class="phone" id="p" style="left:155px;top:0"><div style="font-size:52px;font-weight:300;text-align:center;margin-top:30px">7:30</div><div style="text-align:center;color:#a8a8a8;font-size:14px">Thursday</div>
+  <div class="notif" id="n1" style="top:150px"><div class="app"><span>ContainerLog</span><span>now</span></div><b>Pumpkin soup expires in 3 days</b><span>Sticker #0042, 6 tubs</span></div>
+  <div class="notif" id="n2" style="top:250px"><div class="app"><span>ContainerLog</span><span>now</span></div><b>Bolognese expires today</b><span>Sticker #0047, 4 tubs</span></div></div>`;
+  anim = t => { for (const [id, a] of [['n1', 2.2], ['n2', 4.2]]) { const e = document.getElementById(id), x = clamp((t - a) / 0.4); e.style.opacity = x; e.style.transform = `translateY(${-30 * (1 - x)}px)`; } };
+} else if (k === 'household') {
+  const list = extra => `<div class="title">ContainerLog</div>${extra}<div class="row">Christmas lights<i>#0041</i></div><div class="row">Pumpkin soup<i>#0042</i></div><div class="row">Tax papers 2025<i>#0044</i></div>`;
+  v.innerHTML = `<div class="phone" style="left:30px;top:10px;transform:rotate(-5deg)">${list('<div class="row" id="a">Camping gear<i>#0043 &middot; just now</i></div>')}</div>
+  <div class="phone" style="left:280px;top:10px;transform:rotate(5deg)">${list('<div class="row" id="b">Camping gear<i>#0043 &middot; just now</i></div>')}</div>`;
+  anim = t => { for (const [id, a] of [['a', 2.4], ['b', 3.8]]) { const e = document.getElementById(id), x = clamp((t - a) / 0.35); e.style.opacity = x; e.style.background = x > 0 && t < a + 1.5 ? 'rgba(31,157,85,.35)' : 'transparent'; } };
+} else {
+  const boxes = [['#0051', 70, 90], ['#0052', 211, 90], ['#0053', 352, 90], ['#0054', 70, 210], ['#0055', 211, 210], ['#0056', 352, 210]];
+  v.innerHTML = `<div class="search"><span id="q"></span><span class="caret"></span></div>` + boxes.map(([n, x, y], i) => `<div class="box" id="x${i}" style="left:${x}px;top:${y}px">${n}</div>`).join('') + `<div class="chip" id="c">#0055: kettle, mugs, toaster</div>`;
+  anim = t => {
+    const word = 'kettle', n = Math.floor(clamp((t - 2) / 1.8) * word.length);
+    document.getElementById('q').textContent = word.slice(0, n);
+    const hit = t > 4.2;
+    boxes.forEach((_, i) => { const e = document.getElementById('x' + i); e.style.opacity = hit && i !== 4 ? 0.2 : 1; e.style.borderColor = hit && i === 4 ? '#1f9d55' : '#fff'; e.style.background = hit && i === 4 ? '#1f9d55' : 'transparent'; });
+    const c = document.getElementById('c'), x = clamp((t - 4.5) / 0.4); c.style.opacity = x;
+  };
+}
+window.render = t => {
+  document.getElementById('h').style.opacity = clamp(t / 0.6);
+  document.getElementById('s').style.opacity = clamp((t - 0.6) / 0.6);
+  const m = ease(clamp((t - 1) / 0.8)); v.style.transform = `translateY(${60 * (1 - m)}px)`; v.style.opacity = m;
+  document.getElementById('u').style.opacity = clamp((t - 6.5) / 0.5);
+  anim(t);
+};
+render(0);
+</script></body></html>

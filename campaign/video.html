@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#111}svg{display:block}text{font-family:Inter,sans-serif}</style>
+</head><body>
+<svg id="s" width="540" height="960" viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const svg = document.getElementById('s'), NS = 'http://www.w3.org/2000/svg';
+const W = '#ffffff', G = '#8a8a8a', GREEN = '#1f9d55', MUTED = '#a8a8a8';
+const el = (tag, a, p = svg) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const txt = (s, a, p) => { const e = el('text', a, p); e.textContent = s; return e; };
+const QR = ['1110111','1010101','1110111','0001000','1011011','0101001','1101110'];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+const fadeWin = (t, a, b, f = 0.35) => clamp(Math.min((t - a) / f, (b - t) / f));
+
+// captions
+const cap1 = el('g', {}), cap2 = el('g', {});
+const capLine = (g, lines, y0, size, fill = W, weight = 800) => lines.forEach((l, i) => txt(l, { x: 270, y: y0 + i * size * 1.15, 'text-anchor': 'middle', fill, 'font-size': size, 'font-weight': weight, 'letter-spacing': '-0.5' }, g));
+const caps = [
+  [0, 2.8, ['What\u2019s in', 'this box?']],
+  [2.8, 5.6, ['Scan the', 'sticker']],
+  [5.6, 9.2, ['See what’s', 'inside']],
+  [9.2, 12.4, ['One list for', 'the household']],
+];
+const capGroups = caps.map(([a, b, lines]) => { const g = el('g', {}); capLine(g, lines, 170, 58); return [a, b, g]; });
+
+// scene group: ground, box, phone, card
+const scene = el('g', {});
+el('line', { x1: 30, y1: 690, x2: 510, y2: 690, stroke: '#333', 'stroke-width': 2 }, scene);
+const box = el('g', { transform: 'translate(170 560)' }, scene);
+el('rect', { x: -95, y: -55, width: 190, height: 150, rx: 8, fill: 'none', stroke: W, 'stroke-width': 5 }, box);
+el('rect', { x: -106, y: -74, width: 212, height: 24, rx: 5, fill: 'none', stroke: W, 'stroke-width': 5 }, box);
+el('rect', { x: -32, y: -18, width: 64, height: 64, rx: 4, fill: W }, box);
+QR.forEach((row, r) => [...row].forEach((c, k) => { if (c === '1') el('rect', { x: -24.5 + k * 7, y: -10.5 + r * 7, width: 7, height: 7, fill: '#111' }, box); }));
+const q = txt('?', { x: 170, y: 440, 'text-anchor': 'middle', fill: W, 'font-size': 70, 'font-weight': 800 }, scene);
+const phone = el('g', {}, scene);
+el('rect', { x: -40, y: -78, width: 80, height: 156, rx: 14, fill: '#111', stroke: W, 'stroke-width': 5 }, phone);
+const vf = el('rect', { x: -25, y: -54, width: 50, height: 50, fill: 'none', stroke: G, 'stroke-width': 3, 'stroke-dasharray': '7 6' }, phone);
+const sl = el('line', { x1: -25, x2: 25, stroke: W, 'stroke-width': 3 }, phone);
+const flash = el('rect', { x: -34, y: -72, width: 68, height: 144, rx: 10, fill: GREEN }, phone);
+const tick = el('path', { d: 'M-15 -4l10 10 20 -22', fill: 'none', stroke: W, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, phone);
+const beam = el('path', { fill: W }, scene);
+const card = el('g', {}, scene);
+el('rect', { x: 0, y: 0, width: 300, height: 190, rx: 16, fill: '#111', stroke: W, 'stroke-width': 4 }, card);
+txt('Pumpkin soup', { x: 24, y: 48, fill: W, 'font-size': 28, 'font-weight': 700 }, card);
+txt('6 tubs', { x: 24, y: 82, fill: MUTED, 'font-size': 20 }, card);
+el('rect', { x: 24, y: 104, width: 210, height: 34, rx: 17, fill: 'none', stroke: W, 'stroke-width': 2.5 }, card);
+txt('Expires in 3 months', { x: 129, y: 128, 'text-anchor': 'middle', fill: W, 'font-size': 18, 'font-weight': 600 }, card);
+txt('Remind me 3 days before', { x: 24, y: 168, fill: MUTED, 'font-size': 16 }, card);
+
+// household: two phones with same list
+const hh = el('g', {});
+const rows = ['Christmas lights', 'Pumpkin soup', 'Camping gear', 'Tax papers 2025'];
+[[150, -8], [390, 8]].forEach(([x, rot]) => {
+  const g = el('g', { transform: `translate(${x} 560) rotate(${rot})` }, hh);
+  el('rect', { x: -95, y: -175, width: 190, height: 350, rx: 22, fill: '#111', stroke: W, 'stroke-width': 5 }, g);
+  txt('ContainerLog', { x: -72, y: -130, fill: W, 'font-size': 17, 'font-weight': 700 }, g);
+  rows.forEach((r, i) => {
+    el('line', { x1: -75, x2: 75, y1: -100 + i * 62, y2: -100 + i * 62, stroke: '#333', 'stroke-width': 2 }, g);
+    txt(r, { x: -72, y: -72 + i * 62, fill: W, 'font-size': 15, 'font-weight': 600 }, g);
+    txt('#00' + (41 + i), { x: -72, y: -52 + i * 62, fill: MUTED, 'font-size': 12 }, g);
+  });
+});
+const hhSub = el('g', {}, hh);
+capLine(hhSub, ['Same household name,', 'same list, no password'], 820, 26, MUTED, 500);
+
+// end card
+const end = el('g', {});
+el('rect', { x: 200, y: 330, width: 140, height: 140, rx: 8, fill: 'none', stroke: W, 'stroke-width': 12 }, end);
+el('rect', { x: 236, y: 366, width: 68, height: 68, fill: W }, end);
+const wm = txt('', { x: 270, y: 560, 'text-anchor': 'middle', fill: W, 'font-size': 56 }, end);
+wm.innerHTML = '<tspan font-weight="400">Container</tspan><tspan font-weight="800">Log</tspan>';
+capLine(end, ['Free. No password. No ads.'], 640, 28, MUTED, 500);
+el('rect', { x: 95, y: 690, width: 350, height: 76, rx: 38, fill: W }, end);
+txt('containerlog.net', { x: 270, y: 739, 'text-anchor': 'middle', fill: '#111', 'font-size': 32, 'font-weight': 700 }, end);
+
+window.render = (t) => {
+  capGroups.forEach(([a, b, g]) => g.setAttribute('opacity', fadeWin(t, a, b)));
+  const sceneOp = fadeWin(t, -1, 9.2);
+  scene.setAttribute('opacity', sceneOp);
+  q.setAttribute('opacity', fadeWin(t, 0.3, 2.9) * (0.75 + 0.25 * Math.sin(t * 6)));
+  // phone: off right until 2.8, moves in 2.8-3.8
+  const mv = ease(clamp((t - 2.8) / 1.0));
+  const px = 620 + (390 - 620) * mv;
+  phone.setAttribute('transform', `translate(${px} 545)`);
+  const scanning = t >= 3.8 && t < 5.2, ticked = t >= 5.2 && t < 5.9;
+  sl.setAttribute('opacity', scanning ? 1 : 0);
+  const y = -54 + 50 * (0.5 + 0.5 * Math.sin(t * 9));
+  sl.setAttribute('y1', y); sl.setAttribute('y2', y);
+  vf.setAttribute('opacity', t < 5.2 ? 1 : 0);
+  flash.setAttribute('opacity', ticked ? 1 : 0);
+  tick.setAttribute('opacity', ticked ? 1 : 0);
+  beam.setAttribute('opacity', scanning ? 0.14 : 0);
+  beam.setAttribute('d', `M${202} ${545}L${px - 40} ${515}L${px - 40} ${575}L${202} ${605}Z`);
+  // card pops over phone area
+  const show = clamp((t - 5.9) / 0.3);
+  card.setAttribute('opacity', show);
+  card.setAttribute('transform', `translate(${120} ${400 + 20 * (1 - show)})`);
+  box.setAttribute('opacity', 1 - 0.8 * show);
+  phone.setAttribute('opacity', 1 - 0.8 * show);
+  hh.setAttribute('opacity', fadeWin(t, 9.2, 12.4));
+  end.setAttribute('opacity', clamp((t - 12.4) / 0.4));
+};
+render(0);
+</script></body></html>
