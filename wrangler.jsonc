@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "containerlog",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  "upload_source_maps": true,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "containerlog",
+      "database_id": "e812ec54-63ce-4af2-99c0-c0b1b716b08f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hourly, like the Replit reminder loop
+  "triggers": { "crons": ["7 * * * *"] },
+  "vars": { "VAPID_SUBJECT": "https://containerlog.net" }
+  // Secrets (set in the dashboard, not here): SESSION_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_JWK
+}

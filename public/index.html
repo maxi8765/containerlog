@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true){location.replace("/app/"+location.search)}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContainerLog</title>
+<meta name="description" content="Free phone app for labelling storage containers. Put a QR sticker on a box, scan it, and log what's inside with a note, photo and expiry reminder. One shared list for the whole household, no password.">
+<link rel="canonical" href="https://containerlog.net/">
+<meta property="og:title" content="ContainerLog">
+<meta property="og:description" content="Keep track of what's in every storage box. Scan a QR sticker, note or photograph what's inside, and share the list with your household.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://containerlog.net/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='none' stroke='%23111111' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23111111'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ContainerLog", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (runs in a web browser)", "description": "Web app for labelling storage containers with QR stickers and logging what's inside with a note, photo and optional expiry reminder. One shared list per household.", "url": "https://containerlog.net/app/", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "AUD"}, "author": {"@type": "Person", "name": "Ian Maxwell"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Same structure as the Charger Guard site, in ContainerLog's black and white with IBM Plex type; green only for the scan tick, as in the app */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101010);--ink:light-dark(#111111,#ececec);--muted:light-dark(#555555,#a8a8a8);--black:#111111;--green:#1f9d55;--line:light-dark(#d4d4d4,#2c2c2c);--panel:light-dark(#f4f4f4,#1a1a1a);--mono:'IBM Plex Mono',Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:20px;letter-spacing:-.01em;font-weight:600}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.hero{background:var(--black);color:#e6e6e6;padding-top:0}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:18px 0 10px}
+nav .brand{font-size:20px;color:#fff;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px;font-weight:400;letter-spacing:-.01em}
+nav .brand b{font-weight:800}
+.mark{width:24px;height:24px;border:2.5px solid currentColor;border-radius:2px;position:relative;flex-shrink:0}
+.mark::after{content:"";position:absolute;inset:5px;background:currentColor}
+nav a{text-decoration:none;font-size:15px;opacity:.85}
+nav a:hover{opacity:1;text-decoration:underline}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 48px;align-items:end;padding-top:clamp(20px,4vw,48px)}
+.hero h1{font-size:clamp(36px,5.4vw,58px);color:#fff}
+.lede{font-size:18px;margin-top:16px;max-width:36em}
+.cta{display:flex;flex-direction:column;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 22px;border-radius:999px;font:600 17px 'IBM Plex Sans',sans-serif;text-decoration:none;border:2px solid transparent;text-align:center}
+.btn.primary{background:#fff;color:var(--black)}
+.btn.primary:hover{background:#e4e4e4}
+.btn.ghost{border-color:#666;color:#fff}
+.btn.ghost:hover{border-color:#fff}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.small{font-size:14px;color:#a8a8a8}
+.scene{margin-top:clamp(24px,4vw,44px);position:relative;height:clamp(230px,30vw,330px)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.status{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:500 16px var(--mono);color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:28px}
+.facts div{background:var(--bg);padding:20px}
+.facts b{display:block;font-size:26px;font-weight:700;white-space:nowrap}
+.facts span{color:var(--muted);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.step{background:var(--panel);border-radius:18px;padding:22px}
+.step svg{width:100%;height:120px;display:block;margin-bottom:14px}
+.step p{color:var(--muted);margin-top:8px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.buy{background:var(--black);color:#e6e6e6;border-radius:22px;padding:26px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:22px;align-items:center}
+.buy h3{color:#fff}
+.buy p{margin-top:6px}
+.buy .btn{margin-top:16px;display:inline-flex}
+ol.list,ul.list{margin:16px 0 0;padding-left:1.3em}
+.list li{margin:10px 0}
+.list li::marker{font-weight:700}
+.lead2{margin-top:12px;color:var(--muted);max-width:44em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px;margin-top:26px}
+.card{border:1px solid var(--line);border-radius:18px;padding:20px}
+.card p{color:var(--muted);margin-top:6px;font-size:15px}
+.warn{margin-top:18px;border-left:4px solid currentColor;padding:4px 0 4px 16px;max-width:44em}
+details{border-top:1px solid var(--line);padding:16px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:18px;list-style-position:outside;min-height:28px}
+details p{margin-top:10px;color:var(--muted);max-width:52em}
+footer{background:var(--black);color:#e6e6e6}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;font-size:15px}
+.note{margin-top:22px;font-size:14px;color:var(--muted)}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav a:not(.brand){font-size:14px}.buy{grid-template-columns:minmax(0,1fr)}.buy svg{width:110px}.status{font-size:14px}}
+</style>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "318589241fe44265bc02ce779039217b"}'></script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"></span><span>Container<b>Log</b></span></a>
+      <a href="#how">How it works</a>
+      <a href="#household">Household</a>
+      <a href="#expiry">Reminders</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <div class="top" id="top">
+      <div>
+        <h1>A free way to remember what&rsquo;s in every box</h1>
+        <p class="lede">Put a QR sticker on a storage container, scan it with your phone, and write down or photograph what&rsquo;s inside. Later, anyone in your household can scan the same sticker to see what you logged without opening the box. No password, no email address and no ads.</p>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="/app/">Open ContainerLog</a>
+        <a class="btn ghost" href="https://www.ebay.com.au/itm/145639333956">QR stickers (100 for about A$18, eBay)</a>
+        <p class="small">Works in your phone&rsquo;s browser, or install it to your home screen. The stickers are sold by a third party.</p>
+      </div>
+    </div>
+    <div class="scene" aria-label="Animation: a phone scans the QR sticker on a storage box, shows a green tick, then opens what's inside">
+      <svg id="scene" role="img"></svg>
+      <div class="status" id="status" aria-live="off">sticker on the box</div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="lead2">Each sticker carries a different number. ContainerLog ties that number to a note, an optional photo and an optional expiry date, and keeps one list for your whole household.</p>
+    <div class="steps">
+      <div class="step">
+        <svg viewBox="0 0 240 120" aria-hidden="true"><rect x="60" y="30" width="120" height="80" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><line x1="60" y1="50" x2="180" y2="50" stroke="currentColor" stroke-width="3"/><rect x="100" y="60" width="40" height="40" rx="3" fill="#fff" stroke="currentColor" stroke-width="3"/><rect x="106" y="66" width="10" height="10" fill="#111"/><rect x="124" y="66" width="10" height="10" fill="#111"/><rect x="106" y="84" width="10" height="10" fill="#111"/><rect x="124" y="84" width="5" height="5" fill="#111"/><rect x="129" y="89" width="5" height="5" fill="#111"/></svg>
+        <h3>1. Stick a sticker on the box</h3>
+        <p>Any QR sticker works, as long as every box gets a different code.</p>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 240 120" aria-hidden="true"><rect x="92" y="8" width="56" height="104" rx="10" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="120" cy="44" r="18" fill="#1f9d55"/><path d="M111 44l6 6 12-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><line x1="104" y1="76" x2="136" y2="76" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="104" y1="86" x2="126" y2="86" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <h3>2. Tap Scan sticker</h3>
+        <p>There&rsquo;s one scan button. A green tick confirms the scan, then ContainerLog works out whether the sticker is new or already logged and opens the right form.</p>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 240 120" aria-hidden="true"><rect x="70" y="10" width="100" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="4"/><line x1="84" y1="30" x2="156" y2="30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="84" y1="44" x2="140" y2="44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="84" y="56" width="34" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="126" y="60" width="30" height="18" rx="9" fill="none" stroke="currentColor" stroke-width="3"/><line x1="84" y1="94" x2="120" y2="94" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+        <h3>3. Note what&rsquo;s inside</h3>
+        <p>Type the contents or pick something you&rsquo;ve typed before, add a photo, set an expiry if it matters, and save. Scan again any time to see or edit it.</p>
+      </div>
+    </div>
+    <div class="facts">
+      <div><b>Free</b><span>with no account, password or email</span></div>
+      <div><b>One list</b><span>shared by everyone in your household</span></div>
+      <div><b>Reminders</b><span>before food or other contents expire</span></div>
+      <div><b>Every device</b><span>changes sync to all your phones</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="wrap split">
+    <div>
+      <h2>What you need</h2>
+      <ul class="list">
+        <li>A phone with a camera and an up-to-date web browser. Android, iPhone and desktop browsers all work.</li>
+        <li>QR stickers, each with a different code. Numbered ones make it easy to type a code in if a sticker won&rsquo;t scan.</li>
+        <li>An internet connection to save changes. You can still view your list without one.</li>
+      </ul>
+    </div>
+    <div class="buy">
+      <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="6" y="10" width="60" height="60" rx="4" fill="#fff"/><rect x="12" y="16" width="16" height="16" fill="#111"/><rect x="44" y="16" width="16" height="16" fill="#111"/><rect x="12" y="48" width="16" height="16" fill="#111"/><rect x="34" y="38" width="8" height="8" fill="#111"/><rect x="46" y="48" width="8" height="8" fill="#111"/><rect x="54" y="56" width="6" height="8" fill="#111"/><rect x="74" y="18" width="40" height="40" rx="4" fill="#fff" opacity=".55"/><rect x="82" y="26" width="24" height="24" rx="2" fill="none" stroke="#111" stroke-width="3"/></svg>
+      <div>
+        <h3>Numbered QR stickers</h3>
+        <p>100 serial-numbered, waterproof QR code labels. US$11.97 (about A$18) on eBay, price checked November 2026. Any QR stickers will work as long as each code is different.</p>
+        <a class="btn primary" href="https://www.ebay.com.au/itm/145639333956">Open on eBay</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="household">
+  <div class="wrap split">
+    <div>
+      <h2>One list for the whole household</h2>
+      <p class="lead2">Instead of personal accounts, each household picks one username. Everyone who enters that username sees and edits the same list, on any phone or computer.</p>
+      <ol class="list">
+        <li>Open ContainerLog, type a household username (3 to 30 letters, numbers, hyphens or underscores) and tap Continue. If nobody has that name yet, it becomes yours.</li>
+        <li>To bring someone else in, open the menu, tap Share containerlog.net, and send them your household username. Copy username puts it on your clipboard.</li>
+        <li>They enter the same username and tap Continue. Changes either of you make show up for both.</li>
+      </ol>
+      <p class="warn">There&rsquo;s no password. Anyone who knows your household username can open your list, so pick a name that&rsquo;s hard to guess and only share it with people you trust.</p>
+    </div>
+    <div>
+      <h2>Other features</h2>
+      <div class="cards" style="margin-top:16px">
+        <div class="card"><h3>Search</h3><p>Filter the list by contents or sticker number as you type.</p></div>
+        <div class="card"><h3>Previous entries</h3><p>Everything your household has typed before is in a dropdown, most used first.</p></div>
+        <div class="card"><h3>Type a code</h3><p>Sticker won&rsquo;t scan? Type its number and tap Go.</p></div>
+        <div class="card"><h3>Install it</h3><p>On Android and desktop, tap Install ContainerLog when it appears. On iPhone, the app walks you through Share, Add to Home Screen, Add.</p></div>
+        <div class="card"><h3>Backup and restore</h3><p>Download a backup file of your household&rsquo;s list from the menu, and restore it later if you need to.</p></div>
+        <div class="card"><h3>Safe delete</h3><p>Delete turns red and asks for a second tap within three seconds, so a stray tap won&rsquo;t lose an entry.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="expiry" style="background:var(--panel)">
+  <div class="wrap split">
+    <div>
+      <h2>Expiry dates and reminders</h2>
+      <p class="lead2">Handy for the freezer, the pantry or anything with a use-by date. Instead of working out a date, you say how long it keeps.</p>
+      <ul class="list">
+        <li>Enter a number and pick days, weeks, months or years. ContainerLog counts from the day the container was first logged and shows the date for you.</li>
+        <li>Editing the entry later doesn&rsquo;t restart the clock.</li>
+        <li>Expiring and expired containers are labelled in the list.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Notifications</h2>
+      <ul class="list">
+        <li>Choose a reminder on the day, or 1, 3, 7 or 14 days before.</li>
+        <li>Reminders arrive as phone notifications even when ContainerLog is closed. Tapping one opens that container.</li>
+        <li>On iPhone and iPad, add ContainerLog to your Home Screen first. Apple only sends web notifications to installed apps.</li>
+        <li>If you say no to notifications, the expiry date still saves and shows in the list.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="privacy">
+  <div class="wrap split">
+    <div>
+      <h2>Privacy</h2>
+      <p class="lead2">ContainerLog asks for no name, email address or password. Your household&rsquo;s list is stored on the ContainerLog server so it can sync between devices.</p>
+    </div>
+    <ul class="list">
+      <li>Notes, photos and expiry dates are saved to your household on the server. Anyone with your household username can see them.</li>
+      <li>Photos are shrunk on your phone before they&rsquo;re uploaded.</li>
+      <li>Your phone keeps a copy of the last list it loaded, so you can still look things up without a connection.</li>
+      <li>The app sets one cookie to remember which household you&rsquo;re signed in to. Sign out from the menu clears it.</li>
+      <li>If you turn on reminders, your browser gives the server a notification address for that device. It&rsquo;s only used to send your expiry reminders.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="faq" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div style="margin-top:20px">
+      <details><summary>What if two of us edit the same box at once?</summary><p>The last one saved wins. There&rsquo;s no merge, so if you&rsquo;re both editing the same container, agree who goes last.</p></details>
+      <details><summary>Does it work without internet?</summary><p>Partly. Your phone shows the list from the last time it synced, with a banner saying how old it is and a Retry button. Saving, deleting and creating a household need a connection.</p></details>
+      <details><summary>What if I forget our household username?</summary><p>Ask anyone else in your household. It&rsquo;s shown in the menu under Your account on any device that&rsquo;s signed in. There&rsquo;s no recovery by email because there&rsquo;s no email address on file.</p></details>
+      <details><summary>Can I keep two separate lists?</summary><p>Yes. Use a different household username for each, for example one for home and one for a storage unit, and sign out to switch.</p></details>
+      <details><summary>Do I have to install it?</summary><p>No. The full app works in the browser at containerlog.net/app. Installing gives you a home screen icon, and on iPhone it&rsquo;s needed for reminders.</p></details>
+      <details><summary>Does it cost anything?</summary><p>No. The app is free. You only pay for stickers if you buy them, and any QR stickers will do.</p></details>
+    </div>
+    <p class="note">ContainerLog is free to use, as is, with no warranty. eBay prices and stock can change.</p>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <span>ContainerLog, made in Brisbane by Ian Maxwell.</span>
+    <span><a href="/app/">Open the app</a> &middot; <a href="/classic/">Older offline version</a></span>
+  </div>
+</footer>
+
+<script>
+{
+const svg = document.getElementById('scene');
+const status = document.getElementById('status');
+const NS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W1 = '#ffffff', G = '#8a8a8a', GREEN = '#1f9d55';
+const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const QR = ['1110111','1010101','1110111','0001000','1011011','0101001','1101110'];
+
+let W = 0, H = 0, parts = null;
+const build = () => {
+  W = svg.clientWidth; H = svg.clientHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '';
+  const s = Math.min(1.25, Math.max(0.72, H / 300));
+  const cy = H * 0.42, bx = Math.max(90, W * 0.28);
+  el('line', { x1: 0, y1: cy + 70 * s, x2: W, y2: cy + 70 * s, stroke: '#333', 'stroke-width': 2 });
+  const box = el('g', { transform: `translate(${bx} ${cy}) scale(${s})` });
+  el('rect', { x: -70, y: -40, width: 140, height: 110, rx: 6, fill: 'none', stroke: W1, 'stroke-width': 3.5 }, box);
+  el('rect', { x: -78, y: -54, width: 156, height: 18, rx: 4, fill: 'none', stroke: W1, 'stroke-width': 3.5 }, box);
+  const sticker = el('g', {}, box);
+  el('rect', { x: -22, y: -12, width: 44, height: 44, rx: 3, fill: W1 }, sticker);
+  QR.forEach((row, r) => [...row].forEach((c, k) => { if (c === '1') el('rect', { x: -17.5 + k * 5, y: -7.5 + r * 5, width: 5, height: 5, fill: '#111' }, sticker); }));
+  const lbl = el('text', { x: bx, y: cy + 92 * s, 'text-anchor': 'middle', fill: '#a8a8a8', 'font-size': 14, 'font-family': 'IBM Plex Sans, sans-serif' });
+  lbl.textContent = 'Storage box';
+  const phone = el('g', {});
+  el('rect', { x: -26, y: -50, width: 52, height: 100, rx: 10, fill: '#111', stroke: W1, 'stroke-width': 3.5 }, phone);
+  const viewfinder = el('rect', { x: -16, y: -34, width: 32, height: 32, fill: 'none', stroke: G, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, phone);
+  const scanline = el('line', { x1: -16, x2: 16, stroke: W1, 'stroke-width': 2 }, phone);
+  const flash = el('rect', { x: -22, y: -46, width: 44, height: 92, rx: 7, fill: GREEN }, phone);
+  const tick = el('path', { d: 'M-10 -2l7 7 14 -15', fill: 'none', stroke: W1, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, phone);
+  const beam = el('path', { fill: W1, opacity: 0 });
+  const card = el('g', {});
+  el('rect', { x: 0, y: -58, width: 170, height: 116, rx: 10, fill: '#111', stroke: W1, 'stroke-width': 2.5 }, card);
+  const t1 = el('text', { x: 14, y: -32, fill: W1, 'font-size': 15, 'font-weight': 600, 'font-family': 'IBM Plex Sans, sans-serif' }, card);
+  t1.textContent = 'Pumpkin soup';
+  const t2 = el('text', { x: 14, y: -12, fill: '#a8a8a8', 'font-size': 13, 'font-family': 'IBM Plex Sans, sans-serif' }, card);
+  t2.textContent = 'Expires in 3 months';
+  el('rect', { x: 14, y: 2, width: 52, height: 40, rx: 4, fill: 'none', stroke: G, 'stroke-width': 2 }, card);
+  el('path', { d: 'M18 38l14-16 10 10 6-6 14 12', fill: 'none', stroke: G, 'stroke-width': 2, 'stroke-linejoin': 'round' }, card);
+  const lbl2 = el('text', { y: cy + 92 * s, 'text-anchor': 'middle', fill: '#a8a8a8', 'font-size': 14, 'font-family': 'IBM Plex Sans, sans-serif' });
+  lbl2.textContent = 'Your phone';
+  parts = { box, lbl, s, cy, bx, phone, viewfinder, scanline, flash, tick, beam, card, lbl2 };
+};
+
+const LOOP = 8000;
+const frame = (t) => {
+  if (!parts) return;
+  const { box, lbl, s, cy, bx, phone, viewfinder, scanline, flash, tick, beam, card, lbl2 } = parts;
+  const p = reduce ? 0.8 : (t % LOOP) / LOOP;
+  const far = Math.min(W - 60 * s, bx + 360 * s), near = bx + 120 * s;
+  // 0-.15 idle, .15-.35 move in, .35-.52 scanning, .52-.62 green tick, .62-.92 contents shown, then back
+  const mv = Math.min(1, Math.max(0, (p - 0.15) / 0.2));
+  const ease = mv < .5 ? 2 * mv * mv : 1 - (-2 * mv + 2) ** 2 / 2;
+  const back = p > 0.92 ? (p - 0.92) / 0.08 : 0;
+  const px = far + (near - far) * ease * (1 - back);
+  phone.setAttribute('transform', `translate(${px} ${cy}) scale(${s})`);
+  lbl2.setAttribute('x', px);
+  const scanning = p >= 0.35 && p < 0.52, ticked = p >= 0.52 && p < 0.62, shown = p >= 0.62 && p < 0.92;
+  let text = 'sticker on the box';
+  if (p >= 0.15 && p < 0.35) text = 'tap Scan sticker';
+  scanline.setAttribute('opacity', scanning ? 1 : 0);
+  viewfinder.setAttribute('opacity', scanning || p < 0.35 ? 1 : 0);
+  flash.setAttribute('opacity', ticked ? 1 : 0);
+  tick.setAttribute('opacity', ticked ? 1 : 0);
+  beam.setAttribute('opacity', scanning ? 0.12 : 0);
+  if (scanning) {
+    text = 'scanning…';
+    const y = -34 + 32 * (0.5 + 0.5 * Math.sin(t / 160));
+    scanline.setAttribute('y1', y); scanline.setAttribute('y2', y);
+    const x0 = bx + 22 * s, x1 = px - 26 * s;
+    beam.setAttribute('d', `M${x0} ${cy - 12 * s}L${x1} ${cy - 30 * s}L${x1} ${cy + 10 * s}L${x0} ${cy + 32 * s}Z`);
+  }
+  if (ticked) text = '✓ sticker 0042';
+  if (shown) text = 'already logged: opening it';
+  const show = shown ? Math.min(1, (p - 0.62) / 0.06) : 0;
+  const cardX = Math.min(W - 180 * s, px + 40 * s);
+  const fits = cardX > px + 30 * s;
+  card.setAttribute('transform', `translate(${fits ? cardX : W / 2 - 85 * s} ${cy}) scale(${s})`);
+  const dim = fits ? 1 : 1 - 0.8 * show;
+  [box, lbl, phone, lbl2].forEach(n => n.setAttribute('opacity', dim));
+  card.setAttribute('opacity', show);
+  if (status.textContent !== text) status.textContent = text;
+  if (!reduce) requestAnimationFrame(frame);
+};
+
+let started = false;
+new ResizeObserver(() => {
+  build();
+  if (reduce) frame(0);
+  else if (!started) { started = true; requestAnimationFrame(frame); }
+}).observe(svg);
+}
+</script>
+</body>
+</html>

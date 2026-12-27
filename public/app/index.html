@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Container Log</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Crect x='3' y='3' width='26' height='26' rx='2' fill='none' stroke='%23111111' stroke-width='3'/%3E%3Crect x='11' y='11' width='10' height='10' fill='%23111111'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Container Log">
+<link rel="manifest" href="/app/manifest.json">
+<link rel="apple-touch-icon" href="/app/apple-touch-icon.png">
+<!-- iOS splash screens -->
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/app/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/app/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/app/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/app/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/app/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/app/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/app/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/app/splash-2048x2732.png">
+<link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/app/splash-1668x2388.png">
+<link rel="apple-touch-startup-image" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/app/splash-1620x2160.png">
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#111111;
+    --paper:#ffffff;
+    --line:#d4d4d4;
+    --moss:#111111;
+    --moss-dark:#000000;
+    --rust:#111111;
+    --mono: 'SF Mono', 'IBM Plex Mono', Menlo, monospace;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    min-height:100vh;
+  }
+  header{
+    padding:20px 18px 0;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    background:var(--paper);
+    z-index:5;
+  }
+  .header-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    padding-bottom:14px;
+  }
+  .help-btn{
+    width:36px;
+    height:32px;
+    border:0;
+    background:transparent;
+    cursor:pointer;
+    flex-shrink:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    padding:4px;
+  }
+  .help-btn span{width:24px;height:2px;background:var(--ink);display:block;}
+  .help-btn:active{background:#f0f0f0;}
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .logo-mark{
+    width:26px;
+    height:26px;
+    flex-shrink:0;
+    position:relative;
+    border:2.5px solid var(--ink);
+    border-radius:2px;
+  }
+  .logo-mark::after{
+    content:"";
+    position:absolute;
+    top:6px;
+    left:6px;
+    right:6px;
+    bottom:6px;
+    background:var(--ink);
+  }
+  .logo h1{
+    margin:0;
+    font-size:20px;
+    letter-spacing:-0.01em;
+    font-weight:400;
+    line-height:1;
+  }
+  .logo h1 b{
+    font-weight:800;
+  }
+  header .sub{
+    font-family:var(--mono);
+    font-size:11px;
+    color:#666666;
+    margin-top:5px;
+    margin-left:36px;
+  }
+  main{
+    padding:16px;
+    max-width:520px;
+    margin:0 auto;
+    padding-bottom:100px;
+  }
+  .scan-btn{
+    width:100%;
+    padding:16px;
+    background:var(--moss);
+    color:var(--paper);
+    border:none;
+    border-radius:4px;
+    font-size:15px;
+    font-weight:600;
+    font-family:var(--sans);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+  }
+  .scan-btn:active{background:var(--moss-dark);}
+  .tab-desc{
+    font-family:var(--mono);
+    font-size:11px;
+    color:#777777;
+    margin-bottom:10px;
+    line-height:1.5;
+  }
+  .manual-row{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+  }
+  .manual-row input{
+    flex:1;
+    padding:10px 11px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    font-family:var(--mono);
+    font-size:13px;
+    background:#fff;
+    color:var(--ink);
+  }
+  .manual-row button{
+    padding:10px 14px;
+    border:1px solid var(--ink);
+    background:#fff;
+    border-radius:4px;
+    font-size:13px;
+    font-family:var(--sans);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .manual-hint{
+    font-family:var(--mono);
+    font-size:10px;
+    color:#999999;
+    margin-top:6px;
+  }
+  .search-wrap{position:relative;margin-top:14px;}
+  .search{
+    width:100%;
+    padding:11px 36px 11px 12px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:#fff;
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--ink);
+    box-sizing:border-box;
+  }
+  .search:focus{outline:2px solid var(--moss);outline-offset:-1px;}
+  .search-clear{
+    position:absolute;
+    right:8px;top:50%;transform:translateY(-50%);
+    background:none;border:none;
+    color:#999;font-size:14px;
+    cursor:pointer;padding:4px 6px;line-height:1;
+  }
+  .search-clear:hover{color:var(--ink);}
+  .list{
+    margin-top:18px;
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    overflow:hidden;
+    background:var(--line);
+  }
+  .row{
+    background:var(--paper);
+    padding:14px 12px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+  }
+  .row:active{background:#f0f0f0;}
+  .row-main{min-width:0;flex:1;}
+  .row-label{
+    font-weight:600;
+    font-size:14px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .row-id{
+    font-family:var(--mono);
+    font-size:11px;
+    color:#777777;
+    margin-top:2px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .row-time{
+    font-family:var(--mono);
+    font-size:10px;
+    color:#999999;
+    flex-shrink:0;
+  }
+  .row-thumb{
+    width:40px;
+    height:40px;
+    border-radius:4px;
+    object-fit:cover;
+    flex-shrink:0;
+    border:1px solid var(--line);
+  }
+  .expiry-badge{
+    display:inline-block;
+    margin-top:5px;
+    padding:3px 6px;
+    border-radius:3px;
+    background:#fff4d6;
+    color:#7a5300;
+    font-family:var(--mono);
+    font-size:10px;
+  }
+  .expiry-badge.soon{background:#ffe2d8;color:#9b2c10;}
+  .expiry-badge.expired{background:#c0392b;color:#fff;}
+  .empty{
+    text-align:center;
+    padding:50px 20px;
+    color:#777777;
+    font-size:13px;
+    line-height:1.6;
+  }
+  .empty .big{
+    font-size:32px;
+    margin-bottom:10px;
+    display:block;
+  }
+  /* Camera overlay */
+  .cam-overlay{
+    position:fixed;
+    inset:0;
+    background:#000;
+    z-index:50;
+    display:none;
+    flex-direction:column;
+  }
+  .cam-overlay.active{display:flex;}
+  .cam-video-wrap{
+    position:relative;
+    flex:1;
+    overflow:hidden;
+  }
+  video{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  }
+  /* suppress html5-qrcode injected chrome */
+  #qr-reader{ width:100%; height:100%; }
+  #qr-reader__dashboard,
+  #qr-reader__status_span,
+  #qr-reader__camera_permission_button{ display:none !important; }
+  #qr-reader__scan_region{ width:100% !important; height:100% !important; }
+  #qr-reader video{ width:100% !important; height:100% !important; object-fit:cover; }
+  .cam-frame{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:62%;
+    aspect-ratio:1;
+    border:2px solid var(--rust);
+    border-radius:10px;
+    box-shadow:0 0 0 999px rgba(0,0,0,0.45);
+  }
+  .cam-bar{
+    padding:16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#000;
+  }
+  .cam-hint{
+    color:#e0e0e0;
+    font-family:var(--mono);
+    font-size:12px;
+  }
+  .cam-close{
+    background:none;
+    border:1px solid #555;
+    color:#e0e0e0;
+    padding:9px 16px;
+    border-radius:4px;
+    font-family:var(--sans);
+    font-size:13px;
+  }
+  /* Edit sheet */
+  .sheet-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.4);
+    z-index:60;
+    display:none;
+  }
+  .sheet-backdrop.active{display:block;}
+  .sheet{
+    position:fixed;
+    left:0;right:0;bottom:0;
+    background:var(--paper);
+    border-top:1px solid var(--line);
+    border-radius:14px 14px 0 0;
+    z-index:61;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+    transform:translateY(100%);
+    transition:transform 0.22s ease;
+  }
+  .sheet.active{transform:translateY(0);}
+  .sheet-id{
+    font-family:var(--mono);
+    font-size:11px;
+    color:#777777;
+    margin-bottom:12px;
+    word-break:break-all;
+  }
+  .sheet label{
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:#666666;
+    margin-bottom:6px;
+    margin-top:14px;
+    font-weight:600;
+  }
+  .sheet label:first-of-type{margin-top:0;}
+  .sheet input, .sheet textarea{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:10px;
+    font-family:var(--sans);
+    font-size:14px;
+    background:#fff;
+    color:var(--ink);
+    resize:vertical;
+  }
+  .sheet textarea{min-height:80px;}
+  .sheet select{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:9px 10px;
+    font-family:var(--sans);
+    font-size:13px;
+    background:#fff;
+    color:var(--ink);
+    margin-bottom:8px;
+  }
+  .sheet select.placeholder{color:#777777;}
+  .expiry-hint{
+    margin:-4px 0 14px;
+    color:#777;
+    font-family:var(--mono);
+    font-size:10px;
+    line-height:1.5;
+  }
+  .expiry-duration{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(120px, 1fr);
+    gap:8px;
+  }
+  .expiry-duration input,
+  .expiry-duration select{ margin:0; }
+  .expiry-date-preview{
+    margin:7px 0 0;
+    color:#444;
+    font-size:12px;
+    line-height:1.4;
+  }
+  .photo-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-top:6px;
+  }
+  .photo-thumb{
+    width:64px;
+    height:64px;
+    border-radius:4px;
+    object-fit:cover;
+    border:1px solid var(--line);
+    display:none;
+    flex-shrink:0;
+  }
+  .photo-thumb.active{display:block;}
+  .photo-btn{
+    padding:9px 14px;
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:4px;
+    font-size:13px;
+    font-family:var(--sans);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .photo-remove{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--rust);
+    background:none;
+    border:none;
+    padding:4px;
+    display:none;
+    cursor:pointer;
+  }
+  .photo-remove.active{display:inline;}
+  .sheet-actions{
+    display:flex;
+    gap:8px;
+    margin-top:18px;
+  }
+  .btn-save{
+    flex:1;
+    padding:13px;
+    background:var(--moss);
+    color:var(--paper);
+    border:none;
+    border-radius:4px;
+    font-weight:600;
+    font-size:14px;
+  }
+  .btn-delete{
+    padding:13px 16px;
+    background:none;
+    border:1px solid var(--rust);
+    color:var(--rust);
+    border-radius:4px;
+    font-size:14px;
+  }
+  .btn-cancel{
+    padding:13px 16px;
+    background:none;
+    border:1px solid var(--line);
+    color:var(--ink);
+    border-radius:4px;
+    font-size:14px;
+  }
+  .scan-flash{
+    position:fixed;inset:0;
+    background:#27ae60;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:200;
+    opacity:0;pointer-events:none;
+    transition:opacity 0.15s ease;
+  }
+  .scan-flash.in{opacity:1;}
+  .scan-flash.out{opacity:0;transition:opacity 0.3s ease;}
+  .scan-flash-icon{
+    font-size:96px;line-height:1;
+    color:#fff;
+    transform:scale(0.6);
+    transition:transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .scan-flash.in .scan-flash-icon{transform:scale(1);}
+  .scan-flash-label{
+    margin-top:16px;
+    font-family:var(--mono);
+    font-size:15px;
+    color:rgba(255,255,255,0.85);
+    letter-spacing:0.05em;
+  }
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:var(--paper);
+    padding:10px 18px;
+    border-radius:4px;
+    font-size:13px;
+    font-family:var(--mono);
+    opacity:0;
+    transition:all 0.25s ease;
+    z-index:80;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .help-body{
+    max-height:70vh;
+    overflow-y:auto;
+  }
+  .help-body h2{
+    font-size:15px;
+    margin:18px 0 6px;
+  }
+  .help-body h2:first-child{margin-top:0;}
+  .help-body p, .help-body li{
+    font-size:13px;
+    line-height:1.6;
+    color:#333333;
+    margin:0 0 4px;
+  }
+  .help-body ul{
+    margin:0 0 8px;
+    padding-left:18px;
+  }
+  .help-close-row{
+    margin-top:16px;
+    text-align:right;
+  }
+  .menu-section-title{
+    font-size:11px;
+    font-family:var(--mono);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:#777;
+    margin:0 0 10px;
+  }
+  .menu-divider{
+    border:0;
+    border-top:1px solid var(--line);
+    margin:22px 0 18px;
+  }
+  .menu-signout{
+    width:100%;
+    margin-top:10px;
+    color:#9b2c10;
+    border-color:#c98b7b;
+  }
+  .footer-link{
+    text-align:center;
+    margin-top:28px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .footer-link a{
+    color:var(--ink);
+    font-size:12px;
+    font-family:var(--mono);
+    text-decoration:underline;
+  }
+  .backup-row{
+    display:flex;
+    gap:8px;
+    margin-top:10px;
+  }
+  .backup-btn{
+    flex:1;
+    padding:11px;
+    border:1px solid var(--ink);
+    background:#fff;
+    color:var(--ink);
+    border-radius:4px;
+    font-size:13px;
+    font-family:var(--sans);
+    cursor:pointer;
+  }
+  .backup-btn:active{background:#f0f0f0;}
+  .offline-banner{
+    display:none;
+    background:#fff3cd;
+    border-bottom:1px solid #e6c84b;
+    padding:10px 18px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:#5a4a00;
+    align-items:center;
+    gap:10px;
+  }
+  .offline-banner.active{display:flex;}
+  .offline-banner-text{flex:1;line-height:1.4;}
+  .offline-retry{
+    flex-shrink:0;
+    padding:5px 11px;
+    border:1px solid #a08000;
+    background:none;
+    border-radius:4px;
+    font-family:var(--mono);
+    font-size:11px;
+    color:#5a4a00;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .offline-retry:active{background:#f5e88a;}
+
+  /* Login screen */
+  #loginScreen{
+    display:none;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:24px 18px;
+    background:var(--paper);
+  }
+  #loginScreen.hidden{ display:none !important; }
+  .login-card{
+    width:100%;
+    max-width:360px;
+  }
+  .login-logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:32px;
+  }
+  .login-logo h1{
+    margin:0;
+    font-size:22px;
+    font-weight:400;
+    letter-spacing:-0.01em;
+  }
+  .login-logo h1 b{ font-weight:800; }
+  .login-card label{
+    display:block;
+    font-size:12px;
+    font-family:var(--mono);
+    color:#666;
+    margin-bottom:5px;
+    margin-top:14px;
+  }
+  .login-card input{
+    width:100%;
+    box-sizing:border-box;
+    padding:13px 12px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    font-size:15px;
+    font-family:var(--sans);
+    background:#fff;
+    color:var(--ink);
+    outline:none;
+  }
+  .login-card input:focus{ border-color:var(--ink); }
+  .login-btn{
+    width:100%;
+    margin-top:20px;
+    padding:15px;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    border-radius:4px;
+    font-size:15px;
+    font-family:var(--sans);
+    font-weight:600;
+    cursor:pointer;
+  }
+  .login-btn:active{ background:#333; }
+  .login-alt{
+    width:100%;
+    margin-top:10px;
+    padding:14px;
+    background:none;
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:4px;
+    font-size:14px;
+    font-family:var(--sans);
+    cursor:pointer;
+  }
+  .login-alt:active{ background:#f5f5f5; }
+  .login-hint{
+    margin-top:5px;
+    font-size:11px;
+    color:#999;
+    font-family:var(--mono);
+  }
+  .login-error{
+    margin-top:12px;
+    font-size:13px;
+    color:#c0392b;
+    min-height:18px;
+    text-align:center;
+  }
+  .help-username-label{ font-size:11px;font-family:var(--mono);color:#777;margin:0; }
+  .help-username-value{ font-size:16px;font-weight:600;margin:4px 0 10px; }
+  /* Logout button in header */
+  .logout-btn{
+    background:none;
+    border:none;
+    font-size:12px;
+    font-family:var(--mono);
+    color:#999;
+    cursor:pointer;
+    padding:4px 0;
+  }
+  .logout-btn:active{ color:var(--ink); }
+  .header-right{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:6px;
+  }
+  .install-card{
+    display:none;
+    width:100%;
+    margin:0 0 14px;
+    padding:12px 14px;
+    border:1px solid var(--ink);
+    border-radius:4px;
+    background:#fff;
+    color:var(--ink);
+    font:600 14px var(--sans);
+    cursor:pointer;
+  }
+  .install-card:active{ background:#f2f2f2; }
+  .install-steps{
+    margin:16px 0 8px;
+    padding:0;
+    list-style:none;
+    counter-reset:install-step;
+  }
+  .install-steps li{
+    counter-increment:install-step;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    margin:14px 0;
+    line-height:1.4;
+  }
+  .install-steps li::before{
+    content:counter(install-step);
+    width:24px;
+    height:24px;
+    flex:0 0 24px;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:var(--ink);
+    color:#fff;
+    font:700 12px var(--mono);
+  }
+  .install-note{ color:#666;font-size:13px;line-height:1.45; }
+  .notification-status{
+    margin:8px 0;
+    padding:12px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:#fafafa;
+  }
+  .notification-status strong{
+    display:block;
+    margin-bottom:5px;
+  }
+  .notification-status p{
+    margin:0;
+    color:#666;
+    font-size:13px;
+    line-height:1.45;
+  }
+  /* Hide main app until authenticated */
+  #appShell{ display:none; }
+</style>
+</head>
+<body>
+
+<!-- Login screen -->
+<div id="loginScreen" class="hidden">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-mark"></div>
+      <h1>Container<b>Log</b></h1>
+    </div>
+    <label for="loginUsername">Household username</label>
+    <input id="loginUsername" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="your-household" />
+    <p class="login-hint">3–30 characters — letters, numbers, hyphens, underscores.</p>
+    <div class="login-error" id="loginError"></div>
+    <button class="login-btn" id="joinBtn" type="button">Continue</button>
+    <p class="login-hint" style="text-align:center;margin-top:16px"><a href="/" style="color:inherit">About ContainerLog</a></p>
+  </div>
+</div>
+
+<!-- Main app (hidden until authenticated) -->
+<div id="appShell">
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="logo">
+        <div class="logo-mark"></div>
+        <h1>Container<b>Log</b></h1>
+      </div>
+      <div class="sub" id="countLine">loading…</div>
+    </div>
+    <div class="header-right">
+      <button class="help-btn" id="helpBtn" type="button" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="offline-banner" id="offlineBanner">
+  <span class="offline-banner-text">⚠ Data not loaded — scanning may misidentify known stickers. Tap Retry to reconnect.</span>
+  <button class="offline-retry" id="offlineRetry" type="button">Retry</button>
+</div>
+
+<main>
+  <div class="tab-desc">Scan a sticker to log or look it up — the app detects which automatically.</div>
+  <button class="install-card" id="installBtn" type="button">Install ContainerLog</button>
+  <button class="scan-btn" id="scanBtn">Scan sticker</button>
+  <div class="manual-row">
+    <input id="manualInput" placeholder="or type a code manually" />
+    <button id="manualBtn" type="button">Go</button>
+  </div>
+
+  <div class="search-wrap">
+    <input class="search" id="search" placeholder="Search containers or contents…" />
+    <button class="search-clear" id="searchClear" type="button" aria-label="Clear search" style="display:none">✕</button>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="empty" id="emptyState" style="display:none;">
+    <span class="big">◻</span>
+    No containers logged yet.<br>Scan a sticker to add the first one.
+  </div>
+
+  <div class="footer-link">
+    <a href="https://www.ebay.com.au/itm/145639333956" target="_blank" rel="noopener">Purchase stickers here</a>
+  </div>
+</main>
+
+<div class="cam-overlay" id="camOverlay">
+  <div class="cam-video-wrap">
+    <div id="qr-reader"></div>
+    <div class="cam-frame"></div>
+  </div>
+  <div class="cam-bar">
+    <span class="cam-hint" id="camHint">point at QR sticker</span>
+    <button class="cam-close" id="camClose">Cancel</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-id" id="sheetId"></div>
+  <label>Contents</label>
+  <select id="priorEntries" class="placeholder"></select>
+  <textarea id="fieldContents" placeholder="What's inside… (or pick a previous entry above)"></textarea>
+  <label for="fieldExpiryAmount">Expires in <span style="font-weight:normal;color:#888;">(optional)</span></label>
+  <div class="expiry-duration">
+    <input id="fieldExpiryAmount" type="number" min="1" inputmode="numeric" placeholder="Number" />
+    <select id="fieldExpiryUnit" aria-label="Expiry time unit">
+      <option value="days">Days</option>
+      <option value="weeks">Weeks</option>
+      <option value="months">Months</option>
+      <option value="years">Years</option>
+    </select>
+  </div>
+  <input id="fieldExpiry" type="hidden" />
+  <p class="expiry-date-preview" id="expiryDatePreview">Leave blank for no expiry date.</p>
+  <label for="fieldReminderDays">Remind me</label>
+  <select id="fieldReminderDays">
+    <option value="0">On the expiry date</option>
+    <option value="1">1 day before</option>
+    <option value="3" selected>3 days before</option>
+    <option value="7">7 days before</option>
+    <option value="14">14 days before</option>
+  </select>
+  <p class="expiry-hint" id="expiryHint">Notifications work outside ContainerLog. On iPhone, first add ContainerLog to your Home Screen.</p>
+  <label>Photo</label>
+  <div class="photo-row">
+    <img class="photo-thumb" id="photoThumb" />
+    <button class="photo-btn" id="photoBtn" type="button">Add photo</button>
+    <button class="photo-remove" id="photoRemove" type="button">remove</button>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" />
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-cancel" id="btnCancel">Cancel</button>
+    <button class="btn-delete" id="btnDelete" style="display:none;">Delete</button>
+    <button class="btn-save" id="btnSave">Save</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="installBackdrop"></div>
+<div class="sheet" id="installSheet">
+  <div class="help-body">
+    <h2>Add ContainerLog to your Home Screen</h2>
+    <p class="install-note">Apple requires these steps in Safari. The website will keep working normally if you prefer not to install it.</p>
+    <ol class="install-steps">
+      <li>Tap the <strong>Share</strong> button in Safari.</li>
+      <li>Scroll and tap <strong>Add to Home Screen</strong>.</li>
+      <li>Tap <strong>Add</strong>.</li>
+    </ol>
+  </div>
+  <div class="sheet-actions">
+    <button class="btn-save" id="installCloseBtn" type="button">Done</button>
+  </div>
+</div>
+
+
+<div class="sheet-backdrop" id="helpBackdrop"></div>
+<div class="sheet" id="helpSheet">
+  <div class="help-body">
+    <p class="menu-section-title">Menu</p>
+    <h2>Notifications</h2>
+    <div class="notification-status" id="notificationStatus">
+      <strong>Checking notification status…</strong>
+      <p>Please wait.</p>
+    </div>
+    <button class="backup-btn" id="enableNotificationsBtn" type="button" style="display:none;">Enable notifications</button>
+
+    <h2>Install app</h2>
+    <button class="backup-btn" id="menuInstallBtn" type="button" style="display:none;">Install ContainerLog</button>
+
+    <h2>Share this app</h2>
+    <p>Invite someone to ContainerLog — they'll need your household username to access the same containers.</p>
+    <button class="backup-btn" id="shareAppBtn" type="button">Share containerlog.net</button>
+
+    <h2>Your account</h2>
+    <p>Share your household name with people you trust so they can open the same container list. There is no password—anyone with the household name can access that household.</p>
+    <p class="help-username-label">Household username</p>
+    <p class="help-username-value" id="helpUsername"></p>
+    <button class="backup-btn" id="copyUsernameBtn" type="button">Copy username</button>
+
+    <h2>Your data</h2>
+    <p>Everything is stored in the cloud and syncs across all devices and users automatically. Download a full backup at any time, or restore from a backup file.</p>
+    <div class="backup-row">
+      <button class="backup-btn" id="exportBtn" type="button">Download backup</button>
+      <button class="backup-btn" id="importBtn" type="button">Restore from file</button>
+      <input type="file" id="importInput" accept="application/json" style="display:none;" />
+    </div>
+
+    <h2>Buy stickers</h2>
+    <p><a href="https://www.ebay.com.au/itm/145639333956" target="_blank" rel="noopener" style="color:var(--ink);">Purchase stickers here →</a></p>
+
+    <button class="backup-btn menu-signout" id="logoutBtn" type="button">Sign out</button>
+
+    <hr class="menu-divider">
+    <p class="menu-section-title">Help</p>
+
+    <h2>Scanning a sticker</h2>
+    <p>Tap <strong>Scan sticker</strong> and point the camera at a sticker. The app detects automatically: if the sticker hasn't been logged yet, a form opens to add a description and photo. If it's already logged, the form opens with the existing details ready to edit.</p>
+
+    <h2>Expiry dates &amp; reminders</h2>
+    <p>Enter a number and choose <strong>days, weeks, months, or years</strong>. ContainerLog calculates the expiry date from the container's original entry date. If you change the duration later, it still uses that original date—not the edit date.</p>
+    <p>Choose when you want to be reminded. ContainerLog will ask for notification permission, but the container still saves if notifications are unavailable or declined. Tapping a reminder opens the relevant container.</p>
+    <p>On iPhone or iPad, notifications require ContainerLog to be added to the Home Screen first.</p>
+
+    <h2>Installing ContainerLog</h2>
+    <p>The website works without installation. On supported Android and desktop browsers, use <strong>Install ContainerLog</strong> when it appears. On iPhone or iPad Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</p>
+
+    <h2>Adding a photo</h2>
+    <p>Tap <strong>Add photo</strong> in the entry form to take or choose a picture of the contents. The photo is saved alongside the description and shown when you look the sticker up later.</p>
+
+    <h2>Editing &amp; deleting</h2>
+    <p>Tap any row in the list or scan a logged sticker to open it — the form is immediately editable. To delete, tap <strong>Delete</strong> — it turns red and asks you to tap again to confirm.</p>
+
+    <h2>Searching</h2>
+    <p>The search bar filters by description text or sticker number as you type.</p>
+
+    <h2>Type instead of scan</h2>
+    <p>Can't scan? Type a sticker number into the manual entry box and tap <strong>Go</strong>.</p>
+
+    <h2>Previous entries</h2>
+    <p>The dropdown above the description box remembers everything you've typed before.</p>
+  </div>
+  <div class="help-close-row">
+    <button class="btn-cancel" id="helpCloseBtn">Close</button>
+  </div>
+</div>
+
+<div class="scan-flash" id="scanFlash">
+  <div class="scan-flash-icon">✓</div>
+  <div class="scan-flash-label" id="scanFlashLabel"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let containers = {}; // qrId -> {contents, photo, updated}
+let loadFailed = false;
+let currentUsername = '';
+let initialLoadPromise = null; // awaited in handleScanResult to survive slow-server startup
+let html5QrCode = null;
+let currentQrId = null;
+let isNewEntry = false;
+let deferredInstallPrompt = null;
+
+// --- Cloud API storage ---
+async function dbGetAll(){
+  const res = await authFetch('/api/containers');
+  if(!res.ok) throw new Error('fetch failed');
+  const rows = await res.json();
+  const out = {};
+  for(const row of rows){
+    out[row.stickerId] = {
+      contents: row.contents || '',
+      photo: row.photo || null,
+      expiryDate: row.expiryDate || null,
+      reminderDays: row.reminderDays ?? null,
+      created: row.createdAt ? new Date(row.createdAt).getTime() : null,
+      updated: new Date(row.updatedAt).getTime()
+    };
+  }
+  return out;
+}
+
+async function dbSet(id, value){
+  const res = await authFetch('/api/containers/' + encodeURIComponent(id), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: value.contents || null,
+      photo: value.photo || null,
+      expiryDate: value.expiryDate || null,
+      reminderDays: value.expiryDate ? Number(value.reminderDays ?? 3) : null
+    })
+  });
+  if(!res.ok) throw new Error('save failed');
+  const row = await res.json();
+  return {
+    contents: row.contents || '',
+    photo: row.photo || null,
+    expiryDate: row.expiryDate || null,
+    reminderDays: row.reminderDays ?? null,
+    created: row.createdAt ? new Date(row.createdAt).getTime() : null,
+    updated: new Date(row.updatedAt).getTime()
+  };
+}
+
+async function dbDelete(id){
+  const res = await authFetch('/api/containers/' + encodeURIComponent(id), {
+    method: 'DELETE'
+  });
+  if(!res.ok) throw new Error('delete failed');
+  return true;
+}
+
+async function historyAdd(text){
+  if(!text || !text.trim()) return;
+  await fetch('/api/history', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: text.trim() })
+  });
+}
+
+async function historyGetAll(){
+  const res = await fetch('/api/history');
+  if(!res.ok) return [];
+  const rows = await res.json();
+  return rows.map(r => ({
+    text: r.text,
+    count: r.count,
+    updated: new Date(r.updatedAt).getTime()
+  }));
+}
+
+const listEl = document.getElementById('list');
+const emptyState = document.getElementById('emptyState');
+const countLine = document.getElementById('countLine');
+const searchEl = document.getElementById('search');
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+const CACHE_KEY = 'containerlog_v1';
+const CACHE_TS_KEY = 'containerlog_v1_ts';
+
+// Estimate total localStorage usage in bytes (UTF-16: 2 bytes per char)
+function localStorageUsedBytes(){
+  try{
+    let total = 0;
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      total += (k.length + (localStorage.getItem(k) || '').length) * 2;
+    }
+    return total;
+  }catch(_){ return 0; }
+}
+
+// Warn once per session when storage is over 80% of a 5 MB budget
+const STORAGE_BUDGET = 5 * 1024 * 1024;
+const STORAGE_WARN_THRESHOLD = 0.8;
+const STORAGE_WARN_KEY = 'containerlog_storage_warned';
+
+function checkStorageHeadroom(){
+  try{
+    if(sessionStorage.getItem(STORAGE_WARN_KEY)) return; // already warned this session
+    const used = localStorageUsedBytes();
+    if(used / STORAGE_BUDGET >= STORAGE_WARN_THRESHOLD){
+      sessionStorage.setItem(STORAGE_WARN_KEY, '1');
+      showToast('Storage nearly full — photos may not cache offline');
+    }
+  }catch(_){}
+}
+
+function cacheWrite(data){
+  const ts = String(Date.now());
+  try{
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    localStorage.setItem(CACHE_TS_KEY, ts);
+    checkStorageHeadroom();
+    return;
+  }catch(e){
+    if(e.name !== 'QuotaExceededError' && e.name !== 'NS_ERROR_DOM_QUOTA_REACHED') return;
+  }
+  // Full cache exceeded quota — retry without photo blobs to stay within limits
+  try{
+    const stripped = {};
+    for(const [id, c] of Object.entries(data)){
+      stripped[id] = {
+        contents: c.contents,
+        updated: c.updated,
+        created: c.created,
+        // Flag so the UI can show a placeholder rather than a blank gap
+        photoStripped: c.photo ? true : undefined
+      };
+    }
+    localStorage.setItem(CACHE_KEY, JSON.stringify(stripped));
+    localStorage.setItem(CACHE_TS_KEY, ts);
+  }catch(_){
+    // Even stripped cache is too large — remove stale entry so next read gets null
+    try{ localStorage.removeItem(CACHE_KEY); localStorage.removeItem(CACHE_TS_KEY); }catch(_){}
+  }
+}
+
+function cacheRead(){
+  try{
+    const raw = localStorage.getItem(CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(_){ return null; }
+}
+
+function cacheSyncAge(){
+  try{
+    const ts = parseInt(localStorage.getItem(CACHE_TS_KEY), 10);
+    if(!ts) return null;
+    const secs = Math.floor((Date.now() - ts) / 1000);
+    if(secs < 60)  return 'just now';
+    const mins = Math.floor(secs / 60);
+    if(mins < 60)  return mins === 1 ? '1 minute ago' : `${mins} minutes ago`;
+    const hrs = Math.floor(mins / 60);
+    if(hrs < 24)   return hrs === 1 ? '1 hour ago' : `${hrs} hours ago`;
+    const days = Math.floor(hrs / 24);
+    return days === 1 ? '1 day ago' : `${days} days ago`;
+  }catch(_){ return null; }
+}
+
+const offlineBanner = document.getElementById('offlineBanner');
+document.getElementById('offlineRetry').addEventListener('click', ()=> loadAll());
+
+function setOffline(failed, msg){
+  loadFailed = failed;
+  if(failed){
+    if(msg) offlineBanner.querySelector('.offline-banner-text').textContent = msg;
+    offlineBanner.classList.add('active');
+  }else{
+    offlineBanner.classList.remove('active');
+  }
+}
+
+async function loadAll(){
+  try{
+    containers = await dbGetAll();
+    cacheWrite(containers);
+    setOffline(false);
+  }catch(e){
+    loadFailed = true;
+    const cached = cacheRead();
+    if(cached && Object.keys(cached).length > 0){
+      containers = cached;
+      const age = cacheSyncAge();
+      const ageStr = age ? ` · synced ${age}` : '';
+      setOffline(true, `⚠ Offline — showing cached data${ageStr}. Tap Retry to reconnect.`);
+    }else{
+      containers = {};
+      setOffline(true, '⚠ Could not reach server — scanning may misidentify known stickers. Tap Retry.');
+    }
+  }
+  initialLoadPromise = null; // mark initial load as settled
+  renderAll();
+  openLinkedContainer();
+}
+
+let linkedContainerHandled = false;
+function openLinkedContainer(){
+  if(linkedContainerHandled || loadFailed) return;
+  const qrId = new URLSearchParams(location.search).get('container');
+  if(!qrId) return;
+  linkedContainerHandled = true;
+  history.replaceState(null, '', location.pathname);
+  if(containers[qrId]){
+    openRecall(qrId);
+  }else{
+    showToast('That container could not be found');
+  }
+}
+
+function renderAll(){ render(); }
+
+function render(){
+  const q = searchEl.value.trim().toLowerCase();
+  const ids = Object.keys(containers).sort((a,b)=>{
+    return (containers[b].updated||0) - (containers[a].updated||0);
+  });
+  const filtered = ids.filter(id=>{
+    if(!q) return true;
+    const c = containers[id];
+    return (c.contents||'').toLowerCase().includes(q) ||
+           id.toLowerCase().includes(q);
+  });
+
+  countLine.textContent = ids.length + (ids.length===1 ? ' container logged' : ' containers logged');
+
+  if(filtered.length===0){
+    listEl.style.display='none';
+    emptyState.style.display='block';
+    emptyState.innerHTML = q
+      ? '<span class="big">◻</span>No matches for "'+escapeHtml(q)+'"'
+      : '<span class="big">◻</span>No containers logged yet.<br>Scan a sticker to add the first one.';
+    return;
+  }
+  listEl.style.display='flex';
+  emptyState.style.display='none';
+
+  listEl.innerHTML = filtered.map(id=>{
+    const c = containers[id];
+    const preview = c.contents ? escapeHtml(c.contents) : '(no contents noted)';
+    const dateStr = c.created ? new Date(c.created).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) : '';
+    const expiry = expiryDisplay(c.expiryDate);
+    const thumb = c.photo ? `<img class="row-thumb" src="${c.photo}" />` : '';
+    return `<div class="row" data-id="${escapeAttr(id)}">
+      <div class="row-main">
+        <div class="row-label">${preview}</div>
+        <div class="row-id">${escapeHtml(id)}${dateStr ? ' · ' + dateStr : ''}</div>
+        ${expiry ? `<div class="expiry-badge ${expiry.className}">${escapeHtml(expiry.text)}</div>` : ''}
+      </div>
+      ${thumb}
+    </div>`;
+  }).join('');
+
+  listEl.querySelectorAll('.row').forEach(row=>{
+    row.addEventListener('click', ()=> openRecall(row.dataset.id));
+  });
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){ return escapeHtml(s); }
+
+function timeAgo(ts){
+  const s = Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'now';
+  if(s<3600) return Math.floor(s/60)+'m';
+  if(s<86400) return Math.floor(s/3600)+'h';
+  return Math.floor(s/86400)+'d';
+}
+
+function expiryDisplay(value){
+  if(!value) return null;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const expiry = new Date(value + 'T00:00:00');
+  const days = Math.round((expiry - today) / 86400000);
+  const date = expiry.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  if(days < 0) return { text:`Expired ${date}`, className:'expired' };
+  if(days === 0) return { text:'Expires today', className:'expired' };
+  if(days === 1) return { text:'Expires tomorrow', className:'soon' };
+  if(days <= 7) return { text:`Expires in ${days} days`, className:'soon' };
+  return { text:`Expires ${date}`, className:'' };
+}
+
+// --- Camera / scanning ---
+const camOverlay = document.getElementById('camOverlay');
+const camHint = document.getElementById('camHint');
+
+document.getElementById('scanBtn').addEventListener('click', ()=> startScan());
+document.getElementById('camClose').addEventListener('click', stopScan);
+
+document.getElementById('manualBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('manualBtn');
+  const input = document.getElementById('manualInput');
+  const val = input.value.trim();
+  if(!val || btn.disabled) return;
+  btn.disabled = true;
+  input.value = '';
+  try{ await handleScanResult(val); }finally{ btn.disabled = false; }
+});
+
+document.getElementById('manualInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') document.getElementById('manualBtn').click();
+});
+
+let scanHandled = false;
+let scanInProgress = false; // prevents concurrent handleScanResult calls
+
+async function startScan(){
+  scanHandled = false;
+  camOverlay.classList.add('active');
+  camHint.textContent = 'requesting camera…';
+
+  // Step 1: explicitly trigger the browser permission dialog.
+  // html5-qrcode calls getUserMedia internally but some Android builds
+  // suppress the prompt if the library initialises before the dialog is shown.
+  let permStream;
+  try{
+    permStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  }catch(e){
+    const msg = e.name === 'NotAllowedError'
+      ? 'camera permission denied — tap the address bar lock and allow camera'
+      : 'camera unavailable: ' + (e.message || e.name);
+    camHint.textContent = msg;
+    return;
+  }
+  // Release the permission stream; html5-qrcode will open its own
+  permStream.getTracks().forEach(t => t.stop());
+
+  camHint.textContent = 'point at sticker';
+
+  // Step 2: start the scanner
+  try{
+    html5QrCode = new Html5Qrcode('qr-reader');
+    await html5QrCode.start(
+      { facingMode: 'environment' },
+      { fps: 15 },
+      (decodedText) => {
+        if(!scanHandled){
+          scanHandled = true;
+          stopScan();
+          handleScanResult(decodedText);
+        }
+      }
+    );
+  }catch(e){
+    camHint.textContent = 'scanner error: ' + (e.message || e.name || e);
+  }
+}
+
+async function stopScan(){
+  camOverlay.classList.remove('active');
+  if(html5QrCode){
+    try{ await html5QrCode.stop(); }catch(_){}
+    try{ html5QrCode.clear(); }catch(_){}
+    html5QrCode = null;
+  }
+}
+
+function showScanFlash(qrId){
+  return new Promise(resolve => {
+    const el = document.getElementById('scanFlash');
+    const label = document.getElementById('scanFlashLabel');
+    label.textContent = qrId;
+    el.classList.add('in');
+    let done = false;
+    function finish(){
+      if(done) return;
+      done = true;
+      el.classList.remove('in','out');
+      resolve();
+    }
+    setTimeout(()=>{
+      el.classList.add('out');
+      el.addEventListener('transitionend', function handler(){
+        el.removeEventListener('transitionend', handler);
+        finish();
+      });
+      // Fallback: if transitionend never fires (reduced motion, hidden tab, etc.)
+      setTimeout(finish, 400);
+    }, 600);
+  });
+}
+
+async function handleScanResult(qrId){
+  // Prevent concurrent invocations (e.g. double-tap Go, or rapid manual entries)
+  if(scanInProgress) return;
+  scanInProgress = true;
+  try{
+    if(navigator.vibrate) navigator.vibrate(60);
+
+    // If the initial load is still in-flight (slow server), wait for it to
+    // finish before deciding new vs. existing — otherwise an empty cache would
+    // misclassify every known sticker as new.
+    if(initialLoadPromise){
+      await initialLoadPromise;
+    }
+
+    // If the initial load failed, attempt a fresh fetch before deciding
+    // new vs. existing — otherwise every sticker would appear as new.
+    if(loadFailed){
+      showToast('reconnecting…');
+      try{
+        containers = await dbGetAll();
+        cacheWrite(containers);
+        setOffline(false);
+        renderAll();
+      }catch(e){
+        // Still offline — fall back to stale cache for routing.
+        // Only show not-found if the sticker is genuinely absent from cache.
+        if(!containers[qrId]){
+          showNotFound(qrId);
+          return;
+        }
+        // sticker is in stale cache — fall through to routing below
+      }
+    }
+
+    const exists = !!containers[qrId];
+    await showScanFlash(qrId);
+    if(exists){
+      openRecall(qrId);
+    }else{
+      openEdit(qrId, true);
+    }
+  }finally{
+    scanInProgress = false;
+  }
+}
+
+// --- Edit sheet ---
+const sheet = document.getElementById('sheet');
+const sheetBackdrop = document.getElementById('sheetBackdrop');
+const sheetId = document.getElementById('sheetId');
+const fieldContents = document.getElementById('fieldContents');
+const fieldExpiry = document.getElementById('fieldExpiry');
+const fieldExpiryAmount = document.getElementById('fieldExpiryAmount');
+const fieldExpiryUnit = document.getElementById('fieldExpiryUnit');
+const expiryDatePreview = document.getElementById('expiryDatePreview');
+const btnDelete = document.getElementById('btnDelete');
+const photoThumb = document.getElementById('photoThumb');
+const photoBtn = document.getElementById('photoBtn');
+const photoRemove = document.getElementById('photoRemove');
+const photoInput = document.getElementById('photoInput');
+const priorEntries = document.getElementById('priorEntries');
+let currentPhoto = null;
+
+async function populatePriorEntries(){
+  let rows = [];
+  try{
+    rows = await historyGetAll();
+  }catch(e){
+    rows = [];
+  }
+  rows.sort((a,b)=> (b.count||0) - (a.count||0) || (b.updated||0) - (a.updated||0));
+  priorEntries.innerHTML = '<option value="">Choose from previous entries…</option>' +
+    rows.map(r=>`<option value="${escapeAttr(r.text)}">${escapeHtml(r.text.length>60?r.text.slice(0,60)+'…':r.text)}</option>`).join('');
+}
+
+priorEntries.addEventListener('change', ()=>{
+  if(priorEntries.value){
+    fieldContents.value = priorEntries.value;
+  }
+  priorEntries.value = '';
+});
+
+function setPhoto(dataUrl){
+  currentPhoto = dataUrl;
+  if(dataUrl){
+    photoThumb.src = dataUrl;
+    photoThumb.classList.add('active');
+    photoRemove.classList.add('active');
+    photoBtn.textContent = 'Replace photo';
+  }else{
+    photoThumb.src = '';
+    photoThumb.classList.remove('active');
+    photoRemove.classList.remove('active');
+    photoBtn.textContent = 'Add photo';
+  }
+}
+
+photoBtn.addEventListener('click', ()=> photoInput.click());
+photoRemove.addEventListener('click', ()=> setPhoto(null));
+
+photoInput.addEventListener('change', async (e)=>{
+  const file = e.target.files[0];
+  photoInput.value = '';
+  if(!file) return;
+  try{
+    // createImageBitmap respects EXIF orientation so photos aren't sideways
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const maxDim = 800;
+    let w = bitmap.width, h = bitmap.height;
+    if(w > h && w > maxDim){ h = Math.round(h*maxDim/w); w = maxDim; }
+    else if(h > maxDim){ w = Math.round(w*maxDim/h); h = maxDim; }
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+    bitmap.close();
+    setPhoto(c.toDataURL('image/jpeg', 0.7));
+  }catch(err){
+    // fallback for browsers that don't support imageOrientation option
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const maxDim = 800;
+        let w = img.width, h = img.height;
+        if(w > h && w > maxDim){ h = Math.round(h*maxDim/w); w = maxDim; }
+        else if(h > maxDim){ w = Math.round(w*maxDim/h); h = maxDim; }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        setPhoto(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+let sheetOpen = false;
+let expiryBaseDate = new Date();
+
+function localDateString(date){
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function addCalendarDuration(amount, unit, baseDate = expiryBaseDate){
+  const date = new Date(baseDate);
+  date.setHours(12, 0, 0, 0);
+  if(unit === 'days') date.setDate(date.getDate() + amount);
+  if(unit === 'weeks') date.setDate(date.getDate() + amount * 7);
+  if(unit === 'months'){
+    const originalDay = date.getDate();
+    date.setDate(1);
+    date.setMonth(date.getMonth() + amount);
+    const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    date.setDate(Math.min(originalDay, lastDay));
+  }
+  if(unit === 'years'){
+    const originalMonth = date.getMonth();
+    const originalDay = date.getDate();
+    date.setDate(1);
+    date.setFullYear(date.getFullYear() + amount);
+    date.setMonth(originalMonth);
+    const lastDay = new Date(date.getFullYear(), originalMonth + 1, 0).getDate();
+    date.setDate(Math.min(originalDay, lastDay));
+  }
+  return date;
+}
+
+function updateCalculatedExpiry(){
+  const amount = Number(fieldExpiryAmount.value);
+  if(!Number.isInteger(amount) || amount < 1){
+    fieldExpiry.value = '';
+    fieldReminderDays.disabled = true;
+    expiryDatePreview.textContent = 'Enter a whole number, or leave blank for no expiry date.';
+    return;
+  }
+  const expiry = addCalendarDuration(amount, fieldExpiryUnit.value);
+  fieldExpiry.value = localDateString(expiry);
+  fieldReminderDays.disabled = false;
+  expiryDatePreview.textContent = `Expiry date: ${expiry.toLocaleDateString(undefined, {
+    weekday:'short', day:'numeric', month:'short', year:'numeric'
+  })}`;
+}
+
+function openEdit(qrId, isNew){
+  if(sheetOpen) return;
+  sheetOpen = true;
+  currentQrId = qrId;
+  isNewEntry = isNew;
+  const c = containers[qrId] || { contents:'', photo:null };
+  expiryBaseDate = c.created ? new Date(c.created) : new Date();
+  expiryBaseDate.setHours(12, 0, 0, 0);
+  sheetId.textContent = qrId;
+  fieldContents.value = c.contents || '';
+  fieldExpiry.value = c.expiryDate || '';
+  if(c.expiryDate){
+    const existing = new Date(c.expiryDate + 'T00:00:00');
+    const baseDay = new Date(expiryBaseDate);
+    baseDay.setHours(0, 0, 0, 0);
+    const days = Math.round((existing - baseDay) / 86400000);
+    fieldExpiryAmount.value = days > 0 ? String(days) : '';
+    fieldExpiryUnit.value = 'days';
+    expiryDatePreview.textContent = `${c.expiryDate < localDateString(new Date()) ? 'Expired' : 'Expiry date'}: ${existing.toLocaleDateString(undefined, {
+      weekday:'short', day:'numeric', month:'short', year:'numeric'
+    })}${days > 0 ? '' : ' · enter a new duration to change it'}`;
+  }else{
+    fieldExpiryAmount.value = '';
+    fieldExpiryUnit.value = 'days';
+    expiryDatePreview.textContent = 'Leave blank for no expiry date.';
+  }
+  fieldReminderDays.value = String(c.reminderDays ?? 3);
+  fieldReminderDays.disabled = !fieldExpiry.value;
+  setPhoto(c.photo || null);
+  populatePriorEntries();
+  btnDelete.style.display = isNew ? 'none' : 'inline-block';
+  sheetBackdrop.classList.add('active');
+  sheet.classList.add('active');
+  setTimeout(()=>fieldContents.focus(), 200);
+}
+
+function closeSheet(){
+  sheetOpen = false;
+  sheetBackdrop.classList.remove('active');
+  sheet.classList.remove('active');
+  currentQrId = null;
+  if(deleteConfirmPending){
+    clearTimeout(deleteConfirmTimer);
+    deleteConfirmPending = false;
+    btnDelete.textContent = 'Delete';
+    btnDelete.style.background = '';
+  }
+}
+
+document.getElementById('btnCancel').addEventListener('click', closeSheet);
+sheetBackdrop.addEventListener('click', closeSheet);
+fieldExpiryAmount.addEventListener('input', updateCalculatedExpiry);
+fieldExpiryUnit.addEventListener('change', ()=>{
+  updateCalculatedExpiry();
+});
+
+// --- Recall (read-only) sheet ---
+function openRecall(qrId){ openEdit(qrId, false); }
+
+function showNotFound(qrId){ openEdit(qrId, true); }
+
+// --- Help sheet ---
+const helpBackdrop = document.getElementById('helpBackdrop');
+const helpSheet = document.getElementById('helpSheet');
+
+function openHelp(){
+  const el = document.getElementById('helpUsername');
+  if(el) el.textContent = currentUsername || '—';
+  void renderNotificationStatus();
+  helpBackdrop.classList.add('active');
+  helpSheet.classList.add('active');
+}
+
+document.getElementById('copyUsernameBtn').addEventListener('click', ()=>{
+  if(!currentUsername) return;
+  navigator.clipboard.writeText(currentUsername).then(()=> showToast('Username copied'));
+});
+
+document.getElementById('shareAppBtn').addEventListener('click', ()=>{
+  const url = 'https://containerlog.net';
+  if(navigator.share){
+    navigator.share({ title: 'ContainerLog', text: 'Track what\'s in your storage containers.', url });
+  } else {
+    navigator.clipboard.writeText(url).then(()=> showToast('Link copied'));
+  }
+});
+function closeHelp(){
+  helpBackdrop.classList.remove('active');
+  helpSheet.classList.remove('active');
+}
+document.getElementById('helpBtn').addEventListener('click', openHelp);
+document.getElementById('helpCloseBtn').addEventListener('click', closeHelp);
+helpBackdrop.addEventListener('click', closeHelp);
+
+const notificationStatus = document.getElementById('notificationStatus');
+const enableNotificationsBtn = document.getElementById('enableNotificationsBtn');
+
+function setNotificationHelp(title, message, actionLabel=''){
+  notificationStatus.innerHTML = `<strong>${escapeHtml(title)}</strong><p>${escapeHtml(message)}</p>`;
+  enableNotificationsBtn.style.display = actionLabel ? 'block' : 'none';
+  enableNotificationsBtn.textContent = actionLabel;
+}
+
+async function renderNotificationStatus(){
+  if(!('serviceWorker' in navigator) ||
+     !('PushManager' in window) ||
+     !('Notification' in window)){
+    setNotificationHelp(
+      'Notifications are unavailable',
+      'This browser cannot receive ContainerLog reminders. Expiry dates will still save normally.'
+    );
+    return;
+  }
+  if(isIosDevice && !isStandalone()){
+    setNotificationHelp(
+      'Install ContainerLog first',
+      'On iPhone or iPad, open ContainerLog in Safari, tap Share, tap Add to Home Screen, then open it from the new Home Screen icon.'
+    );
+    return;
+  }
+  if(Notification.permission === 'denied'){
+    const message = isIosDevice
+      ? 'Open iPhone or iPad Settings, tap Notifications, tap ContainerLog, and turn on Allow Notifications.'
+      : isStandalone()
+        ? 'First press and hold the ContainerLog icon, open App info, and allow notifications. If it still shows blocked, open Chrome, then Settings → Site settings → Notifications → containerlog.net → Allow.'
+        : 'Open your browser settings, then Site settings → Notifications → containerlog.net → Allow.';
+    setNotificationHelp('Notifications are blocked', message);
+    return;
+  }
+  if(Notification.permission === 'granted'){
+    try{
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if(subscription){
+        setNotificationHelp(
+          'Notifications are on',
+          'ContainerLog can send expiry reminders to this device even when the app is closed.'
+        );
+      }else{
+        setNotificationHelp(
+          'Permission granted—finish setup',
+          'Tap below to connect this device to ContainerLog reminders.',
+          'Finish notification setup'
+        );
+      }
+    }catch(_){
+      setNotificationHelp(
+        'Notification setup needs attention',
+        'ContainerLog could not check this device. Try again while connected to the internet.',
+        'Try again'
+      );
+    }
+    return;
+  }
+  setNotificationHelp(
+    'Notifications are off',
+    'Tap below, then choose Allow when your device asks. You only need to do this once.',
+    'Enable notifications'
+  );
+}
+
+enableNotificationsBtn.addEventListener('click', async ()=>{
+  enableNotificationsBtn.disabled = true;
+  enableNotificationsBtn.textContent = 'Setting up…';
+  await ensureExpiryNotifications();
+  await renderNotificationStatus();
+  enableNotificationsBtn.disabled = false;
+});
+
+// --- Device-aware PWA installation ---
+const installBtn = document.getElementById('installBtn');
+const menuInstallBtn = document.getElementById('menuInstallBtn');
+const installBackdrop = document.getElementById('installBackdrop');
+const installSheet = document.getElementById('installSheet');
+const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIosSafari = isIosDevice && /safari/i.test(navigator.userAgent) &&
+  !/crios|fxios|edgios|opios/i.test(navigator.userAgent);
+
+function isStandalone(){
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+}
+
+function updateInstallUi(){
+  if(isStandalone()){
+    installBtn.style.display = 'none';
+    menuInstallBtn.style.display = 'none';
+    closeInstallGuide();
+    return;
+  }
+  if(deferredInstallPrompt){
+    installBtn.textContent = 'Install ContainerLog';
+    menuInstallBtn.textContent = 'Install ContainerLog';
+    installBtn.style.display = 'block';
+    menuInstallBtn.style.display = 'block';
+    return;
+  }
+  if(isIosSafari){
+    installBtn.textContent = 'Add ContainerLog to Home Screen';
+    menuInstallBtn.textContent = 'Add ContainerLog to Home Screen';
+    installBtn.style.display = 'block';
+    menuInstallBtn.style.display = 'block';
+    return;
+  }
+  installBtn.style.display = 'none';
+  menuInstallBtn.style.display = 'none';
+}
+
+function openInstallGuide(){
+  installBackdrop.classList.add('active');
+  installSheet.classList.add('active');
+}
+
+function closeInstallGuide(){
+  installBackdrop.classList.remove('active');
+  installSheet.classList.remove('active');
+}
+
+async function handleInstallAction(){
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    updateInstallUi();
+  }else if(isIosSafari){
+    openInstallGuide();
+  }
+}
+installBtn.addEventListener('click', handleInstallAction);
+menuInstallBtn.addEventListener('click', handleInstallAction);
+installBackdrop.addEventListener('click', closeInstallGuide);
+document.getElementById('installCloseBtn').addEventListener('click', closeInstallGuide);
+window.addEventListener('beforeinstallprompt', (event)=>{
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  updateInstallUi();
+});
+window.addEventListener('appinstalled', ()=>{
+  deferredInstallPrompt = null;
+  updateInstallUi();
+});
+window.matchMedia('(display-mode: standalone)').addEventListener?.('change', updateInstallUi);
+updateInstallUi();
+
+const btnSave = document.getElementById('btnSave');
+btnSave.addEventListener('click', async ()=>{
+  if(!currentQrId) return;
+  if(btnSave.disabled) return;
+  btnSave.disabled = true;
+  const data = {
+    contents: fieldContents.value.trim(),
+    photo: currentPhoto || null,
+    expiryDate: fieldExpiry.value || null,
+    reminderDays: fieldExpiry.value ? Number(fieldReminderDays.value) : null,
+    updated: Date.now()
+  };
+  const notificationSetup = data.expiryDate
+    ? ensureExpiryNotifications()
+    : Promise.resolve(true);
+  try{
+    const saved = await dbSet(currentQrId, data);
+    const notificationsReady = await notificationSetup;
+    if(data.contents) await historyAdd(data.contents);
+    containers[currentQrId] = saved;
+    cacheWrite(containers);
+    renderAll();
+    if(data.expiryDate && !notificationsReady){
+      showToast('saved · notifications off · open Help to enable');
+    }else{
+      showToast(data.photo ? 'saved · photo included' : 'saved');
+    }
+    closeSheet();
+  }catch(e){
+    showToast('save failed — try again');
+  }finally{
+    btnSave.disabled = false;
+  }
+});
+
+let deleteConfirmPending = false;
+let deleteConfirmTimer = null;
+btnDelete.addEventListener('click', async ()=>{
+  if(!currentQrId) return;
+  if(!deleteConfirmPending){
+    deleteConfirmPending = true;
+    btnDelete.textContent = 'Tap again to delete';
+    btnDelete.style.background = '#c0392b';
+    deleteConfirmTimer = setTimeout(()=>{
+      deleteConfirmPending = false;
+      btnDelete.textContent = 'Delete';
+      btnDelete.style.background = '';
+    }, 3000);
+    return;
+  }
+  clearTimeout(deleteConfirmTimer);
+  deleteConfirmPending = false;
+  btnDelete.textContent = 'Delete';
+  btnDelete.style.background = '';
+  try{
+    await dbDelete(currentQrId);
+    delete containers[currentQrId];
+    closeSheet();
+    renderAll();
+    showToast('deleted');
+  }catch(e){
+    showToast('delete failed — try again');
+  }
+});
+
+const searchClearBtn = document.getElementById('searchClear');
+searchEl.addEventListener('input', ()=>{
+  searchClearBtn.style.display = searchEl.value ? '' : 'none';
+  render();
+});
+searchClearBtn.addEventListener('click', ()=>{
+  searchEl.value = '';
+  searchClearBtn.style.display = 'none';
+  searchEl.focus();
+  render();
+});
+
+// --- Backup: export / import ---
+document.getElementById('exportBtn').addEventListener('click', async ()=>{
+  try{
+    const res = await fetch('/api/export');
+    if(!res.ok) throw new Error('export failed');
+    const payload = await res.json();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `container-log-backup-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    showToast('backup downloaded');
+  }catch(e){
+    showToast('export failed');
+  }
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  document.getElementById('importInput').click();
+});
+
+document.getElementById('importInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev)=>{
+    try{
+      const parsed = JSON.parse(ev.target.result);
+      const entries = parsed && parsed.data ? parsed.data : parsed;
+      if(!entries || typeof entries !== 'object'){
+        showToast('file not recognised');
+        return;
+      }
+      const ids = Object.keys(entries);
+      const res = await fetch('/api/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: entries })
+      });
+      if(!res.ok) throw new Error('import failed');
+      const result = await res.json();
+      await loadAll();
+      showToast(`${result.imported} container${result.imported===1?'':'s'} restored`);
+    }catch(err){
+      showToast('could not read that file');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// --- Auth ---
+function showLoginScreen(msg){
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('appShell').style.display = 'none';
+  if(msg) document.getElementById('loginError').textContent = msg;
+}
+
+function showApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appShell').style.display = 'block';
+}
+
+function handleUnauth(){
+  showLoginScreen('Session expired — please sign in again.');
+}
+
+async function authFetch(url, opts={}){
+  const res = await fetch(url, opts);
+  if(res.status === 401){ handleUnauth(); throw new Error('unauthenticated'); }
+  return res;
+}
+
+async function checkAuth(){
+  try{
+    const res = await fetch('/api/auth/me');
+    if(res.ok){
+      const j = await res.json();
+      currentUsername = j.householdUsername || '';
+      showApp();
+      initialLoadPromise = loadAll();
+    } else {
+      showLoginScreen();
+    }
+  }catch(e){
+    showLoginScreen();
+  }
+}
+
+async function authContinue(){
+  const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  if(!username){ errEl.textContent = 'Enter a household username.'; return; }
+  try{
+    // Try joining first; if not found, create the household
+    let res = await fetch('/api/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username})
+    });
+    if(res.status === 404){
+      res = await fetch('/api/auth/register', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({username})
+      });
+    }
+    if(res.ok){
+      const j = await res.json();
+      currentUsername = j.householdUsername || '';
+      showApp();
+      initialLoadPromise = loadAll();
+    } else {
+      const j = await res.json().catch(()=>({}));
+      errEl.textContent = j.error || 'Something went wrong.';
+    }
+  }catch(e){ errEl.textContent = 'Could not reach server.'; }
+}
+
+document.getElementById('joinBtn').addEventListener('click', authContinue);
+
+document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+  await fetch('/api/auth/logout', { method:'POST' });
+  currentUsername = '';
+  closeHelp();
+  showLoginScreen();
+});
+
+document.getElementById('loginUsername').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') document.getElementById('joinBtn').click();
+});
+
+function urlBase64ToUint8Array(value){
+  const padding = '='.repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+}
+
+async function ensureExpiryNotifications(){
+  try{
+    if(!('serviceWorker' in navigator) ||
+       !('PushManager' in window) ||
+       !('Notification' in window)){
+      return false;
+    }
+    if(Notification.permission === 'denied') return false;
+    const permission = Notification.permission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
+    if(permission !== 'granted') return false;
+
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+    if(!subscription){
+      const keyRes = await authFetch('/api/notifications/public-key');
+      if(!keyRes.ok) return false;
+      const { publicKey } = await keyRes.json();
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey:urlBase64ToUint8Array(publicKey)
+      });
+    }
+
+    const payload = subscription.toJSON();
+    const res = await authFetch('/api/notifications/subscribe', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        ...payload,
+        timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+      })
+    });
+    return res.ok;
+  }catch(e){
+    console.warn('Could not enable expiry notifications', e);
+    return false;
+  }
+}
+
+checkAuth();
+
+// --- Service worker registration ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch((err) => {
+      console.warn('SW registration failed:', err);
+    });
+  });
+}
+</script>
+</div><!-- #appShell -->
+</body>
+</html>
