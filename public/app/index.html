@@ -767,6 +767,19 @@
     font:700 12px var(--mono);
   }
   .install-note{ color:#666;font-size:13px;line-height:1.45; }
+  .install-landing{
+    position:fixed;
+    inset:0;
+    z-index:55;
+    background:var(--paper);
+    overflow-y:auto;
+    padding:32px 20px;
+    align-content:center;
+  }
+  .install-landing-card{max-width:360px;margin:0 auto;}
+  .install-landing h1{font-size:24px;margin:0 0 16px;}
+  .install-landing p{font-size:14px;line-height:1.6;color:#555;}
+  .install-landing a{display:block;text-align:center;margin-top:20px;color:var(--ink);font-size:14px;}
   .notification-status{
     margin:8px 0;
     padding:12px;
@@ -790,6 +803,15 @@
 </head>
 <body>
 
+<section class="install-landing" id="installLanding" hidden aria-labelledby="installLandingTitle">
+  <div class="install-landing-card">
+    <h1 id="installLandingTitle">Install ContainerLog</h1>
+    <p id="installLandingStatus" role="status"></p>
+    <button class="login-btn" id="landingInstallBtn" type="button" style="display:none;">Install ContainerLog</button>
+    <a href="/app/" id="installBrowserLink">Use in browser</a>
+  </div>
+</section>
+
 <!-- Login screen -->
 <div id="loginScreen" class="hidden">
   <div class="login-card">
@@ -802,7 +824,7 @@
     <p class="login-hint">3–30 characters — letters, numbers, hyphens, underscores.</p>
     <div class="login-error" id="loginError"></div>
     <button class="login-btn" id="joinBtn" type="button">Continue</button>
-    <p class="login-hint" style="text-align:center;margin-top:16px"><a href="/" style="color:inherit">About ContainerLog</a></p>
+    <p style="text-align:center;margin:16px 0 0;font-size:12px;"><a href="/" style="color:#666;">About ContainerLog</a></p>
   </div>
 </div>
 
@@ -1720,7 +1742,8 @@ async function renderNotificationStatus(){
   }
   if(Notification.permission === 'granted'){
     try{
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await appServiceWorkerReady;
+      if(!registration) throw new Error('App service worker unavailable');
       const subscription = await registration.pushManager.getSubscription();
       if(subscription){
         setNotificationHelp(
@@ -1763,6 +1786,14 @@ const installBtn = document.getElementById('installBtn');
 const menuInstallBtn = document.getElementById('menuInstallBtn');
 const installBackdrop = document.getElementById('installBackdrop');
 const installSheet = document.getElementById('installSheet');
+// The installation guide must also work before household sign-in.
+document.body.append(installBackdrop, installSheet);
+const installLanding = document.getElementById('installLanding');
+const landingInstallBtn = document.getElementById('landingInstallBtn');
+const installLandingStatus = document.getElementById('installLandingStatus');
+const installRequested = new URLSearchParams(location.search).get('install') === '1';
+let installCompleted = false;
+installLanding.hidden = !installRequested;
 const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isIosSafari = isIosDevice && /safari/i.test(navigator.userAgent) &&
@@ -1774,6 +1805,7 @@ function isStandalone(){
 }
 
 function updateInstallUi(){
+  updateInstallLanding();
   if(isStandalone()){
     installBtn.style.display = 'none';
     menuInstallBtn.style.display = 'none';
@@ -1798,6 +1830,30 @@ function updateInstallUi(){
   menuInstallBtn.style.display = 'none';
 }
 
+function updateInstallLanding(){
+  if(!installRequested) return;
+  landingInstallBtn.style.display = 'none';
+  if(isStandalone() || installCompleted){
+    installLandingStatus.textContent = 'ContainerLog is already running as an installed app.';
+    if(installCompleted && !isStandalone()){
+      installLandingStatus.textContent = 'ContainerLog is installed. Open it from your Home Screen, or continue here.';
+    }
+    document.getElementById('installBrowserLink').textContent = 'Continue to ContainerLog';
+  }else if(deferredInstallPrompt){
+    installLandingStatus.textContent = 'Add ContainerLog to your Home Screen. No download from an app store or household sign-in is needed to install.';
+    landingInstallBtn.textContent = 'Install ContainerLog';
+    landingInstallBtn.style.display = 'block';
+  }else if(isIosSafari){
+    installLandingStatus.textContent = 'On iPhone or iPad, Safari requires a few manual steps to add ContainerLog to your Home Screen.';
+    landingInstallBtn.textContent = 'Show installation steps';
+    landingInstallBtn.style.display = 'block';
+  }else if(isIosDevice){
+    installLandingStatus.textContent = 'Open this page in Safari, tap Share, then Add to Home Screen and Add. You can also use ContainerLog in this browser without installing.';
+  }else{
+    installLandingStatus.textContent = 'If your browser offers installation, an Install button will appear here. You can also open the browser menu and look for Install app or Add to Home screen. If neither option is available, use ContainerLog in your browser.';
+  }
+}
+
 function openInstallGuide(){
   installBackdrop.classList.add('active');
   installSheet.classList.add('active');
@@ -1820,6 +1876,7 @@ async function handleInstallAction(){
 }
 installBtn.addEventListener('click', handleInstallAction);
 menuInstallBtn.addEventListener('click', handleInstallAction);
+landingInstallBtn.addEventListener('click', handleInstallAction);
 installBackdrop.addEventListener('click', closeInstallGuide);
 document.getElementById('installCloseBtn').addEventListener('click', closeInstallGuide);
 window.addEventListener('beforeinstallprompt', (event)=>{
@@ -1828,6 +1885,7 @@ window.addEventListener('beforeinstallprompt', (event)=>{
   updateInstallUi();
 });
 window.addEventListener('appinstalled', ()=>{
+  installCompleted = true;
   deferredInstallPrompt = null;
   updateInstallUi();
 });
@@ -1997,6 +2055,9 @@ async function checkAuth(){
       currentUsername = j.householdUsername || '';
       showApp();
       initialLoadPromise = loadAll();
+      if('Notification' in window && Notification.permission === 'granted'){
+        void ensureExpiryNotifications();
+      }
     } else {
       showLoginScreen();
     }
@@ -2027,6 +2088,9 @@ async function authContinue(){
       currentUsername = j.householdUsername || '';
       showApp();
       initialLoadPromise = loadAll();
+      if('Notification' in window && Notification.permission === 'granted'){
+        void ensureExpiryNotifications();
+      }
     } else {
       const j = await res.json().catch(()=>({}));
       errEl.textContent = j.error || 'Something went wrong.';
@@ -2067,7 +2131,8 @@ async function ensureExpiryNotifications(){
       : await Notification.requestPermission();
     if(permission !== 'granted') return false;
 
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await appServiceWorkerReady;
+    if(!registration) return false;
     let subscription = await registration.pushManager.getSubscription();
     if(!subscription){
       const keyRes = await authFetch('/api/notifications/public-key');
@@ -2097,13 +2162,38 @@ async function ensureExpiryNotifications(){
 
 checkAuth();
 
-// --- Service worker registration ---
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch((err) => {
+// Select the app-scoped worker explicitly; a legacy root worker may coexist
+// briefly while an old installed copy migrates.
+const appServiceWorkerReady = 'serviceWorker' in navigator
+  ? navigator.serviceWorker.register('/app/sw.js', {
+      scope:'/app/', updateViaCache:'none'
+    }).then(async registration => {
+      const worker = registration.installing || registration.waiting;
+      if(worker && worker.state !== 'activated'){
+        await new Promise((resolve, reject)=>{
+          worker.addEventListener('statechange', ()=>{
+            if(worker.state === 'activated') resolve();
+            if(worker.state === 'redundant') reject(new Error('Service worker could not activate'));
+          });
+        });
+      }
+      return registration;
+    }).catch(err => {
       console.warn('SW registration failed:', err);
-    });
-  });
+      return null;
+    })
+  : Promise.resolve(null);
+
+// Update, but never create, a legacy root worker so its old cache-first
+// handler is replaced with the retiring migration worker.
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(registrations => {
+    for(const registration of registrations){
+      if(registration.scope === location.origin + '/'){
+        void registration.update().catch(()=>{});
+      }
+    }
+  }).catch(()=>{});
 }
 </script>
 </div><!-- #appShell -->

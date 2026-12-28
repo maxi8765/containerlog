@@ -1,7 +1,4 @@
-const CACHE = 'container-log-cf-v1';
-
-// Only precache local assets — external CDN URLs can fail caches.addAll()
-// and cause the entire SW install to be rejected, killing the install prompt.
+const CACHE = 'container-log-app-v8';
 const PRECACHE = [
   '/app/',
   '/app/manifest.json',
@@ -11,81 +8,91 @@ const PRECACHE = [
   '/app/icon-512-512-maskable.png',
 ];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE).then(cache => cache.addAll(PRECACHE))
+      .then(() => self.skipWaiting())
+  );
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(names => Promise.all(
+      names.filter(name => name.startsWith('container-log-') && name !== CACHE)
+        .map(name => caches.delete(name))
+    )).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener('fetch', (e) => {
-  const { request } = e;
+self.addEventListener('fetch', event => {
+  const { request } = event;
   const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      !url.pathname.startsWith('/app/')) return;
 
-  // API calls: network-first, fall back to a minimal offline response
-  if (url.pathname.startsWith('/api/')) {
-    e.respondWith(
-      fetch(request).catch(() =>
-        new Response(JSON.stringify([]), {
-          headers: { 'Content-Type': 'application/json' },
-        })
-      )
-    );
-    return;
-  }
-
-  // Only cache the app's own files; leave the site and other origins alone
-  if (url.origin !== self.location.origin || !url.pathname.startsWith('/app/')) return;
-
-  // Everything else: cache-first, update cache in background
-  e.respondWith(
-    caches.match(request).then((cached) => {
-      const network = fetch(request).then((response) => {
-        if (response.ok) {
-          caches.open(CACHE).then((c) => c.put(request, response.clone()));
+  // Navigations are network-first so app updates do not need a reinstall.
+  // An offline deep link falls back only to the app shell, never the website.
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.headers.get('content-type')?.includes('text/html')) {
+          await cache.put('/app/', response.clone());
         }
         return response;
-      });
-      return cached || network;
-    })
-  );
+      } catch (error) {
+        const cached = await cache.match('/app/');
+        if (cached) return cached;
+        throw error;
+      }
+    })());
+    return;
+  }
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response.ok) await cache.put(request, response.clone());
+    return response;
+  })());
 });
 
-self.addEventListener('push', (event) => {
+function containerTarget(data = {}) {
+  const proposed = new URL(data.url || '/app/', self.location.origin);
+  const stickerId = data.stickerId || proposed.searchParams.get('container');
+  if (stickerId) return '/app/?container=' + encodeURIComponent(stickerId);
+  return proposed.origin === self.location.origin && proposed.pathname.startsWith('/app/')
+    ? proposed.pathname + proposed.search + proposed.hash
+    : '/app/';
+}
+
+self.addEventListener('push', event => {
   let data = {};
-  try {
-    data = event.data ? event.data.json() : {};
-  } catch (_) {}
-  event.waitUntil(
-    self.registration.showNotification(data.title || 'ContainerLog reminder', {
+  try { data = event.data ? event.data.json() : {}; } catch (_) {}
+  event.waitUntil(self.registration.showNotification(
+    data.title || 'ContainerLog reminder',
+    {
       body: data.body || 'An item is approaching its expiry date.',
       icon: '/app/icon-192-192-any.png',
       badge: '/app/icon-192-192-any.png',
       tag: data.stickerId ? `expiry-${data.stickerId}` : 'expiry-reminder',
-      data: { url: data.url || '/app/', stickerId: data.stickerId || null },
-    })
-  );
+      data: { url: containerTarget(data), stickerId: data.stickerId || null },
+    }
+  ));
 });
-
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const target = event.notification.data?.url || '/app/';
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-      for (const client of windows) {
-        if ('focus' in client) {
-          client.navigate(target);
-          return client.focus();
-        }
+  const target = containerTarget(event.notification.data);
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      const url = new URL(client.url);
+      if (url.origin === self.location.origin && url.pathname.startsWith('/app/')) {
+        const navigated = await client.navigate(target);
+        if (navigated) return navigated.focus();
       }
-      return clients.openWindow(target);
-    })
-  );
+    }
+    return self.clients.openWindow(target);
+  })());
 });
