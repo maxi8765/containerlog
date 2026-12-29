@@ -21,6 +21,10 @@
     }
   ],
   // Hourly, like the Replit reminder loop
+  "routes": [
+    { "pattern": "containerlog.net", "custom_domain": true },
+    { "pattern": "www.containerlog.net", "custom_domain": true }
+  ],
   "triggers": { "crons": ["7 * * * *"] },
   "vars": { "VAPID_SUBJECT": "https://containerlog.net" }
   // Secrets (set in the dashboard, not here): SESSION_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_JWK
